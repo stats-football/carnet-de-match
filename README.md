@@ -1,0 +1,55 @@
+# Carnet de match
+
+Application web pour noter et suivre les statistiques d'un match de football en direct :
+composition, chrono, actions par joueur, remplacements, bilans collectif et individuel, export PDF et CSV.
+
+Les données sont stockées dans **Supabase**, et chaque entraîneur se connecte avec son adresse e-mail.
+L'application est hébergée gratuitement sur **GitHub Pages**. Elle garde aussi une copie sur l'appareil :
+sans réseau au bord du terrain, tout continue de fonctionner et part en ligne dès le retour de la connexion.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application complète |
+| `config.js` | Adresse et clé publique de votre projet Supabase (à remplir) |
+| `supabase/schema.sql` | Tables et règles de sécurité à créer dans Supabase |
+
+## Mise en place (environ 15 minutes)
+
+### 1. Créer le projet Supabase
+1. Créez un compte sur [supabase.com](https://supabase.com), puis **New project**.
+2. Choisissez une région en Europe (par exemple *West EU (Paris)*), un nom et un mot de passe de base de données. Gardez ce mot de passe pour vous, l'application n'en a pas besoin.
+3. Attendez environ une minute que le projet soit prêt.
+
+### 2. Créer les tables
+1. Dans le menu de gauche : **SQL Editor**, puis **New query**.
+2. Collez tout le contenu de `supabase/schema.sql`, puis cliquez sur **Run**.
+3. Vous devez voir *Success*. Les tables `teams`, `players`, `matches` et `events` apparaissent dans **Table Editor**.
+
+### 3. Relier l'application
+1. **Project Settings** puis **API** (ou bouton **Connect**) : copiez la **Project URL** et la clé **anon public**.
+2. Collez-les dans `config.js` à la place de `VOTRE-PROJET` et `VOTRE-CLE-ANON-PUBLIQUE`.
+3. La clé *anon* peut être publique, c'est prévu ainsi : ce sont les règles du fichier SQL qui protègent les données.
+   **Ne collez jamais la clé `service_role`.**
+
+### 4. Mettre en ligne sur GitHub Pages
+1. Créez un compte sur [github.com](https://github.com), puis un dépôt **public** nommé par exemple `carnet-de-match`.
+2. Envoyez-y les fichiers de ce dossier : `index.html`, `config.js`, `README.md` et le dossier `supabase`.
+3. Dans le dépôt : **Settings**, puis **Pages**. Dans *Branch*, choisissez `main` et `/ (root)`, puis **Save**.
+4. Après une minute environ, l'adresse s'affiche, du type `https://votre-pseudo.github.io/carnet-de-match/`.
+
+### 5. Autoriser cette adresse pour la connexion
+1. Dans Supabase : **Authentication**, puis **URL Configuration**.
+2. Dans **Site URL**, mettez l'adresse GitHub Pages. Ajoutez-la aussi dans **Redirect URLs**.
+3. Sans cette étape, les liens reçus par e-mail (confirmation de compte, lien de connexion) renvoient vers une mauvaise adresse.
+
+### 6. Utiliser l'application
+Ouvrez l'adresse GitHub Pages sur la tablette ou le téléphone, puis touchez **Créer un compte**.
+Confirmez votre adresse grâce à l'e-mail reçu, puis connectez-vous.
+Dans **Réglages**, le bouton **Charger des données d'exemple** permet de découvrir l'application.
+
+## Bon à savoir
+- **E-mails** : le plan gratuit de Supabase envoie peu d'e-mails par heure (confirmation, lien magique). Pour un usage à plusieurs, branchez votre propre service d'envoi dans *Authentication > Emails > SMTP Settings*.
+- **Mise en veille** : un projet Supabase gratuit sans activité pendant une semaine est mis en pause. On le relance d'un clic depuis le tableau de bord.
+- **Sauvegarde** : *Réglages > Sauvegarder (fichier JSON)* télécharge une copie complète de vos données.
