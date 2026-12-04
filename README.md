@@ -13,7 +13,8 @@ sans réseau au bord du terrain, tout continue de fonctionner et part en ligne d
 |---|---|
 | `index.html` | L'application complète |
 | `config.js` | Adresse et clé publique de votre projet Supabase (à remplir) |
-| `supabase/schema.sql` | Tables et règles de sécurité à créer dans Supabase |
+| `supabase/schema.sql` | Tables de base à créer dans Supabase |
+| `supabase/002_equipes_partagees.sql` | Équipes partagées entre plusieurs comptes (à exécuter ensuite) |
 
 ## Mise en place (environ 15 minutes)
 
@@ -26,6 +27,8 @@ sans réseau au bord du terrain, tout continue de fonctionner et part en ligne d
 1. Dans le menu de gauche : **SQL Editor**, puis **New query**.
 2. Collez tout le contenu de `supabase/schema.sql`, puis cliquez sur **Run**.
 3. Vous devez voir *Success*. Les tables `teams`, `players`, `matches` et `events` apparaissent dans **Table Editor**.
+4. Recommencez avec le contenu de `supabase/002_equipes_partagees.sql` : il ajoute la table `team_members` et les règles des équipes partagées.
+5. Dans **Authentication**, puis **Sign In / Providers**, rubrique *User Signups*, désactivez **Confirm email** : un compte est alors utilisable dès sa création.
 
 ### 3. Relier l'application
 1. **Project Settings** puis **API** (ou bouton **Connect**) : copiez la **Project URL** et la clé **anon public**.
@@ -42,14 +45,15 @@ sans réseau au bord du terrain, tout continue de fonctionner et part en ligne d
 ### 5. Autoriser cette adresse pour la connexion
 1. Dans Supabase : **Authentication**, puis **URL Configuration**.
 2. Dans **Site URL**, mettez l'adresse GitHub Pages. Ajoutez-la aussi dans **Redirect URLs**.
-3. Sans cette étape, les liens reçus par e-mail (confirmation de compte, lien de connexion) renvoient vers une mauvaise adresse.
+3. Sans cette étape, les liens reçus par e-mail (lien de connexion) renvoient vers une mauvaise adresse.
 
 ### 6. Utiliser l'application
 Ouvrez l'adresse GitHub Pages sur la tablette ou le téléphone, puis touchez **Créer un compte**.
-Confirmez votre adresse grâce à l'e-mail reçu, puis connectez-vous.
+Ensuite, créez votre équipe, ou cherchez-la par son nom dans **Équipes** et demandez à la rejoindre.
+Le créateur de l'équipe accepte les demandes dans l'onglet **Équipe**. Les membres acceptés voient et modifient l'effectif et les matchs.
 Dans **Réglages**, le bouton **Charger des données d'exemple** permet de découvrir l'application.
 
 ## Bon à savoir
-- **E-mails** : le plan gratuit de Supabase envoie peu d'e-mails par heure (confirmation, lien magique). Pour un usage à plusieurs, branchez votre propre service d'envoi dans *Authentication > Emails > SMTP Settings*.
+- **E-mails** : le plan gratuit de Supabase envoie peu d'e-mails par heure (lien magique). Pour un usage à plusieurs, branchez votre propre service d'envoi dans *Authentication > Emails > SMTP Settings*.
 - **Mise en veille** : un projet Supabase gratuit sans activité pendant une semaine est mis en pause. On le relance d'un clic depuis le tableau de bord.
 - **Sauvegarde** : *Réglages > Sauvegarder (fichier JSON)* télécharge une copie complète de vos données.

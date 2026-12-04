@@ -15,7 +15,7 @@
    LAYOUT laptop/tablet: scoreboard bar, pitch left, tally pad right; phone: bar, pitch, pad stacked */
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2ec,#0c1410);--sheet:light-dark(#ffffff,#15201a);--ink:light-dark(#13201a,#e8f0ea);--mute:light-dark(#5b6b62,#97a89e);
---line:light-dark(#dbe3dd,#26352c);--turf:#13502f;--turf2:#1b6a3f;--chalk:#f4fbf6;
+--line:light-dark(#dbe3dd,#26352c);--turf:#c8102e;--turf2:#d7141a;--sun:#ffd200;--chalk:#f4fbf6;
 --plus:light-dark(#dff3e3,#163a24);--plusI:light-dark(#1d7a3a,#7fdc9a);--minus:light-dark(#fde4e2,#43201f);--minusI:light-dark(#b42318,#ff9b90);
 --bib:#ffd60a;--soft:light-dark(#f4f7f4,#1b2820)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,7 +26,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--bib);outline-offset:2px}
 h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em}
-.top{background:var(--turf);color:var(--chalk);padding:10px max(16px,3vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{background:var(--turf);border-bottom:5px solid var(--sun);color:var(--chalk);padding:10px max(16px,3vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand h1{margin:0;font-size:26px;line-height:1}
 .brand small{display:block;font-size:13px;opacity:.8}
@@ -64,13 +64,13 @@ h3{font-size:22px;margin:0 0 10px}
 .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
 .slot{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;background:none;border:0;padding:0;width:clamp(48px,11%,84px)}
 .shirt{width:100%;aspect-ratio:1;filter:drop-shadow(0 3px 3px #0004)}
-.shirt path{fill:#f4fbf6;stroke:#0b3a20;stroke-width:3}
-.shirt text{font:700 30px "Barlow Condensed",sans-serif;fill:#0b3a20;text-anchor:middle}
-.slot.gk .shirt path{fill:#3aa0ff}
-.slot.sel .shirt path{fill:var(--bib)}
+.shirt path{fill:#d7141a;stroke:#7a0010;stroke-width:3}
+.shirt text{font:700 30px "Barlow Condensed",sans-serif;fill:#ffd200;text-anchor:middle}
+.slot.gk .shirt path{fill:#1f2937}
+.slot.sel .shirt path{fill:var(--bib);stroke:#7a0010}.slot.sel .shirt text{fill:#b0001a}
 .slot.empty .shirt path{fill:#ffffff33;stroke:#fff;stroke-dasharray:6 5}
 .slot.empty .shirt text{fill:#fff}
-.slot em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#0b3a20cc;border-radius:6px;padding:0 5px;white-space:nowrap;max-width:110%;overflow:hidden;text-overflow:ellipsis}
+.slot em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#7a0010d9;border-radius:6px;padding:0 5px;white-space:nowrap;max-width:110%;overflow:hidden;text-overflow:ellipsis}
 .fmt{position:absolute;left:10px;top:10px;background:#fff;color:#13201a;font-weight:700;font-size:13px;border-radius:8px;padding:2px 8px}
 .under{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bench{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -135,11 +135,11 @@ tr.grp td{background:var(--soft);font-weight:700;font-family:"Barlow Condensed",
 <body>
 <header class="top">
   <div class="brand">
-    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#f4fbf6"/><path d="M20 6v28M6 20h28" stroke="#13502f" stroke-width="2.4"/><circle cx="20" cy="20" r="6" fill="none" stroke="#13502f" stroke-width="2.4"/></svg>
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#ffd200"/><path d="M20 6v28M6 20h28" stroke="#c8102e" stroke-width="2.4"/><circle cx="20" cy="20" r="6" fill="none" stroke="#c8102e" stroke-width="2.4"/></svg>
     <div><h1>Carnet de match</h1><small id="teamName">Mon équipe</small></div>
   </div>
   <nav id="nav">
-    <a href="#match">Match</a><a href="#bilan">Bilan</a><a href="#compo">Composition</a><a href="#equipe">Équipe</a><a href="#matchs">Matchs</a><a href="#reglages">Réglages</a>
+    <a href="#match">Match</a><a href="#bilan">Bilan</a><a href="#compo">Composition</a><a href="#equipe">Équipe</a><a href="#matchs">Matchs</a><a href="#equipes" hidden>Équipes</a><a href="#reglages">Réglages</a>
   </nav>
   <span class="sync" id="sync">Enregistré sur cet appareil</span>
 </header>
@@ -214,7 +214,7 @@ let sb=null,me=null,timer=null,flushing=false;
 const setSync=t=>{const e=$('#sync');if(e)e.textContent=t};
 const nowIso=()=>new Date().toISOString();
 const chk=r=>{if(r.error)throw r.error;return r.data};
-function save(keys){S.savedAt=Date.now();ls.set(LS,S);if(!cloud)return;
+function save(keys){S.savedAt=Date.now();ls.set(LS,S);if(!cloud||ui.noTeam||!S.role)return;
  (keys||['config']).forEach(k=>dirty.add(k.startsWith('del:')?'config':k));ls.set(LSQ,[...dirty]);
  if(sb&&me){setSync('Synchronisation…');clearTimeout(timer);timer=setTimeout(flush,800)}else setSync('Hors ligne : enregistré sur cet appareil')}
 /* Envoi vers Supabase : l'équipe et ses joueurs (« config »), puis chaque match modifié avec ses actions. */
@@ -230,7 +230,7 @@ async function pushMatch(id){const m=S.matches.find(x=>x.id===id);if(!m)return;
  chk(await sb.from('matches').upsert({id:m.id,team_id:S.teamId,date:m.date,opp:m.opp,home:!!m.home,formation:m.formation,lineup:m.lineup,start_xi:m.startXI||null,subs:m.subs,clock:m.clock,done:!!m.done,updated_at:nowIso()}));
  if(!SY.m.includes(id))SY.m.push(id);
  const have=new Set(SY.ev[id]||[]),loc=new Set(m.events.map(e=>e.i));
- const add=m.events.filter(e=>!have.has(e.i)).map(e=>({id:e.i,match_id:id,player_id:e.p,k:e.k,t:e.t,h:e.h}));
+ const add=m.events.filter(e=>!have.has(e.i)).map(e=>({id:e.i,match_id:id,team_id:S.teamId,player_id:e.p,k:e.k,t:e.t,h:e.h}));
  for(let i=0;i<add.length;i+=500)chk(await sb.from('events').upsert(add.slice(i,i+500)));
  const gone=[...have].filter(x=>!loc.has(x));
  for(let i=0;i<gone.length;i+=200)chk(await sb.from('events').delete().in('id',gone.slice(i,i+200)));
@@ -242,24 +242,56 @@ async function flush(){if(!sb||!me||flushing)return;clearTimeout(timer);timer=nu
   setSync('Enregistré en ligne')}
  catch(e){ok=false;console.warn('Synchronisation',e);setSync(navigator.onLine?'Erreur de synchronisation, nouvel essai…':'Hors ligne : enregistré sur cet appareil');timer=setTimeout(flush,10000)}
  flushing=false;if(ok&&dirty.size)timer=setTimeout(flush,300)}
-/* Lecture depuis Supabase : remplace la copie locale par celle du compte. */
+/* Équipes partagées : MY = mes adhésions (acceptées ou en attente), REQ = demandes à valider (créateur). */
+let MY=[],REQ=0,FOUND=null,MEM=null;
+const LST='carnet-team';
+async function loadMine(){MY=chk(await sb.from('team_members').select('team_id,team_name,role,status,created_at').eq('user_id',me.id).order('created_at'));return MY}
+/* Lecture depuis Supabase : remplace la copie locale par celle de l'équipe ouverte. */
 async function pull(){
- const teams=chk(await sb.from('teams').select('*').order('updated_at',{ascending:false}).limit(1));const t=teams[0];
- if(!t){S.owner=me.id;SY={pl:[],m:[],ev:{}};dirty.add('config');S.matches.forEach(m=>dirty.add(m.id));save([]);await flush();render();return}
- const [pl,ms]=await Promise.all([sb.from('players').select('*').eq('team_id',t.id),sb.from('matches').select('*').eq('team_id',t.id).order('date',{ascending:false})]);
- chk(pl);chk(ms);const ev=[];
- for(let from=0;;from+=1000){const r=chk(await sb.from('events').select('id,match_id,player_id,k,t,h').order('created_at').order('id').range(from,from+999));ev.push(...r);if(r.length<1000)break}
+ await loadMine();const ok=MY.filter(m=>m.status==='approved');
+ if(!ok.length){ui.noTeam=true;REQ=0;if(S.owner!==me.id||S.role){S=blank();S.owner=me.id;SY={pl:[],m:[],ev:{}};dirty.clear();ls.set(LSQ,[]);ls.set(LS,S);ls.set(LSY,SY)}
+  setSync('Enregistré en ligne');render();return}
+ ui.noTeam=false;const want=ls.get(LST,null);
+ const mem=ok.find(m=>m.team_id===S.teamId)||ok.find(m=>m.team_id===want)||ok[0];const tid=mem.team_id;
+ const t=chk(await sb.from('teams').select('*').eq('id',tid).single());
+ const [pl,ms,rq]=await Promise.all([sb.from('players').select('*').eq('team_id',tid),sb.from('matches').select('*').eq('team_id',tid).order('date',{ascending:false}),
+  sb.from('team_members').select('user_id',{count:'exact',head:true}).eq('team_id',tid).eq('status','pending')]);
+ chk(pl);chk(ms);REQ=mem.role==='owner'?(rq.count||0):0;const ev=[];
+ for(let from=0;;from+=1000){const r=chk(await sb.from('events').select('id,match_id,player_id,k,t,h').eq('team_id',tid).order('created_at').order('id').range(from,from+999));ev.push(...r);if(r.length<1000)break}
  const byM={};ev.forEach(e=>(byM[e.match_id]=byM[e.match_id]||[]).push({i:e.id,t:e.t,h:e.h,p:e.player_id,k:e.k}));
- S={v:1,savedAt:Date.now(),owner:me.id,teamId:t.id,team:{name:t.name,players:pl.data.map(p=>({id:p.id,name:p.name,num:p.num??'',pos:p.pos,foot:p.foot}))},
-  stats:Object.keys(t.stats||{}).length?t.stats:allStats(),half:t.half||45,cur:t.cur_match,
+ const keepCur=S.teamId===tid?S.cur:null;ls.set(LST,tid);
+ S={v:1,savedAt:Date.now(),owner:me.id,role:mem.role,teamId:t.id,team:{name:t.name,players:pl.data.map(p=>({id:p.id,name:p.name,num:p.num??'',pos:p.pos,foot:p.foot}))},
+  stats:Object.keys(t.stats||{}).length?t.stats:allStats(),half:t.half||45,cur:keepCur||t.cur_match,
   matches:ms.data.map(m=>({id:m.id,date:m.date,opp:m.opp,home:m.home,formation:m.formation,lineup:m.lineup||[],startXI:m.start_xi||undefined,subs:m.subs||[],clock:m.clock||{half:1,acc:[0,0],run:null},done:m.done,events:(byM[m.id]||[]).sort((a,b)=>a.t-b.t)}))};
  SY={pl:S.team.players.map(p=>p.id),m:S.matches.map(m=>m.id),ev:Object.fromEntries(S.matches.map(m=>[m.id,m.events.map(e=>e.i)]))};
  ls.set(LS,S);ls.set(LSY,SY);setSync('Enregistré en ligne');render()}
 async function afterLogin(){render();setSync('Connexion…');
  if(S.owner&&S.owner!==me.id){S=blank();dirty.clear();SY={pl:[],m:[],ev:{}};ls.set(LSQ,[])}
  if(!S.owner&&S.savedAt===0)S.owner=me.id;
+ if(!S.role){dirty.clear();ls.set(LSQ,[])}
  try{if(dirty.size)await flush();if(!dirty.size)await pull();else setSync('Hors ligne : enregistré sur cet appareil')}
  catch(e){console.warn('Chargement',e);setSync('Hors ligne : enregistré sur cet appareil')}}
+/* Actions sur les équipes */
+const needSync=async()=>{if(dirty.size)await flush();if(dirty.size){toast('Connexion nécessaire pour envoyer les dernières modifications');return false}return true};
+async function createTeam(name){if(!(await needSync()))return;const id=uid();
+ chk(await sb.from('teams').insert({id,name,stats:allStats(),half:45}));
+ S=blank();S.teamId=id;S.team.name=name;S.owner=me.id;SY={pl:[],m:[],ev:{}};ls.set(LST,id);await pull();toast('Équipe créée');location.hash='equipe'}
+async function openTeam(tid){if(tid===S.teamId&&!ui.noTeam){location.hash='match';return}if(!(await needSync()))return;
+ S.teamId=tid;S.cur=null;ls.set(LST,tid);setSync('Chargement…');await pull();toast('Équipe ouverte : '+S.team.name);location.hash='match'}
+async function joinTeam(tid){const r=await sb.from('team_members').insert({team_id:tid});
+ if(r.error){toast(r.error.code==='23505'?'Demande déjà envoyée':'Erreur : '+r.error.message);return}
+ await loadMine();toast('Demande envoyée au créateur de l’équipe');render()}
+async function loadMembers(){const box=$('#members');if(!box||!sb||!me)return;
+ try{MEM=chk(await sb.from('team_members').select('user_id,email,role,status,created_at').eq('team_id',S.teamId).order('created_at'))}catch(e){box.innerHTML='<p class="mute">Membres indisponibles hors connexion.</p>';return}
+ const own=S.role==='owner',pend=MEM.filter(m=>m.status==='pending'),ok=MEM.filter(m=>m.status==='approved');REQ=own?pend.length:0;updNav();
+ box.innerHTML=`<h3>Membres de l’équipe</h3>
+  ${own&&pend.length?`<p><b>Demandes en attente</b></p>${pend.map(m=>`<div class="match"><div style="flex:1"><b>${esc(m.email||'Utilisateur')}</b><br><span class="mute">demande du ${frDate(String(m.created_at).slice(0,10))}</span></div><button class="btn sm pri" data-approve="${esc(m.user_id)}">Accepter</button><button class="btn sm dan" data-refuse="${esc(m.user_id)}">Refuser</button></div>`).join('')}`:''}
+  ${ok.map(m=>`<div class="match"><div style="flex:1"><b>${esc(m.email||'Utilisateur')}</b>${m.user_id===me.id?' (vous)':''}<br><span class="mute">${m.role==='owner'?'Créateur de l’équipe':'Membre'}</span></div>${own&&m.role!=='owner'?`<button class="btn sm dan" data-refuse="${esc(m.user_id)}">${ui.confirm==='m'+m.user_id?'Confirmer ?':'Retirer'}</button>`:''}</div>`).join('')}
+  ${own?'<p class="note">Les autres utilisateurs trouvent l’équipe par son nom dans « Équipes » et vous envoient une demande. Une fois acceptés, ils voient et modifient l’effectif et les matchs.</p>':`<button class="btn sm dan" data-act="leave" style="margin-top:10px">${ui.confirm==='leave'?'Confirmer : quitter l’équipe ?':'Quitter l’équipe'}</button>`}`}
+async function memberAction(uidM,approve){const q=sb.from('team_members');
+ const r=approve?await q.update({status:'approved'}).eq('team_id',S.teamId).eq('user_id',uidM):await q.delete().eq('team_id',S.teamId).eq('user_id',uidM);
+ if(r.error){toast('Erreur : '+r.error.message);return}toast(approve?'Membre accepté':'Demande refusée ou membre retiré');ui.confirm=null;loadMembers()}
+function updNav(){const a=document.querySelector('#nav a[href="#equipe"]');if(a)a.textContent=REQ?`Équipe (${REQ})`:'Équipe';const b=document.querySelector('#nav a[href="#equipes"]');if(b)b.hidden=!cloud}
 async function startCloud(){if(!window.supabase){setSync('Hors ligne : enregistré sur cet appareil');render();return}
  sb=window.supabase.createClient(CFG.url,CFG.anonKey);
  const {data}=await sb.auth.getSession();if(data.session)me=data.session.user;
@@ -295,7 +327,7 @@ function pitchHTML(m,mode){const sl=slotsOf(m.formation);
   const sel=mode==='live'?(p&&ui.sel===p.id):(ui.slot===i);
   return `<button class="slot ${s.r==='G'?'gk':''} ${p?'':'empty'} ${sel?'sel':''}" style="left:${s.x}%;top:${s.y}%" data-slot="${i}" aria-label="${p?esc(p.name):'Poste libre'}">${shirt(p?p.num:'+')}<em>${p?esc(short(p.name)):'Libre'}</em></button>`}).join('')}</div>`}
 const short=n=>{const a=String(n).trim().split(/\s+/);return a.length>1?a[0]+' '+a[a.length-1][0]+'.':a[0]};
-function miniForm(f){const sl=slotsOf(f);return `<svg viewBox="0 0 150 100"><rect width="150" height="100" fill="#2c8a4b"/>${sl.map(s=>`<circle cx="${s.x*1.5}" cy="${s.y}" r="5.5" fill="${s.r==='G'?'#3aa0ff':'#f4fbf6'}"/>`).join('')}</svg>`}
+function miniForm(f){const sl=slotsOf(f);return `<svg viewBox="0 0 150 100"><rect width="150" height="100" fill="#2c8a4b"/>${sl.map(s=>`<circle cx="${s.x*1.5}" cy="${s.y}" r="5.5" fill="${s.r==='G'?'#1f2937':'#d7141a'}"/>`).join('')}</svg>`}
 
 /* ---------- vues ---------- */
 const V={};
@@ -355,13 +387,24 @@ V.compo=()=>{const m=M();if(!m)return '<div class="card">Créez d’abord un mat
  <p class="note">${ui.slot==null?'Touchez un poste sur le terrain, puis un joueur dans la liste.':'Poste sélectionné : choisissez un joueur dans la liste (un titulaire sera échangé).'}</p></div>
  <div class="card plist"><h3>Effectif</h3>${Object.keys(POS).map(ps=>{const L=S.team.players.filter(p=>p.pos===ps).sort((a,b)=>a.num-b.num);return L.length?`<p class="mute" style="margin:8px 0 4px">${POS[ps]}</p>`+L.map(p=>`<button class="${m.lineup.includes(p.id)?'in':''}" data-pick="${p.id}"><b>${esc(p.num)}</b>${esc(p.name)}<small>${m.lineup.includes(p.id)?'Titulaire':'Remplaçant'}</small></button>`).join(''):''}).join('')}</div></div>`};
 
+V.equipes=()=>{const ok=MY.filter(m=>m.status==='approved'),pend=MY.filter(m=>m.status==='pending');const st=id=>MY.find(m=>m.team_id===id);
+ return `<h2>${ui.noTeam?'Bienvenue ! Créez ou rejoignez une équipe':'Mes équipes'}</h2>
+ ${ok.length?`<div class="card" style="margin-bottom:14px"><h3>Équipes dont je fais partie</h3>${ok.map(m=>`<div class="match"><div style="flex:1"><b>${esc(m.team_name||'Équipe')}</b><br><span class="mute">${m.role==='owner'?'Créateur':'Membre'}</span></div>${m.team_id===S.teamId&&!ui.noTeam?'<span class="chip on" style="min-height:0;padding:2px 10px">Ouverte</span>':`<button class="btn sm pri" data-team="${esc(m.team_id)}">Ouvrir</button>`}</div>`).join('')}</div>`:''}
+ ${pend.length?`<div class="card" style="margin-bottom:14px"><h3>Demandes en attente</h3>${pend.map(m=>`<div class="match"><div style="flex:1"><b>${esc(m.team_name||'Équipe')}</b><br><span class="mute">En attente de l’accord du créateur</span></div><button class="btn sm" data-cancel="${esc(m.team_id)}">Annuler</button></div>`).join('')}<button class="btn sm" data-act="refresh" style="margin-top:10px">Actualiser</button></div>`:''}
+ <div class="grid2">
+  <div class="card"><h3>Rejoindre une équipe</h3><form id="findteam" class="row"><input id="tq" placeholder="Nom de l’équipe (2 lettres minimum)" minlength="2" required style="flex:1"><button class="btn pri">Rechercher</button></form>
+   <div style="margin-top:8px">${FOUND==null?'<p class="note">Le créateur de l’équipe devra accepter votre demande.</p>':FOUND.length?FOUND.map(f=>{const s=st(f.id);return `<div class="match"><div style="flex:1"><b>${esc(f.name)}</b><br><span class="mute">${f.members} membre${f.members>1?'s':''}</span></div>${s?`<span class="mute">${s.status==='approved'?'Déjà membre':'Demande envoyée'}</span>`:`<button class="btn sm pri" data-join="${esc(f.id)}">Demander à rejoindre</button>`}</div>`}).join(''):'<p class="mute">Aucune équipe trouvée.</p>'}</div></div>
+  <div class="card"><h3>Créer une équipe</h3><form id="newteam" style="display:grid;gap:10px"><label>Nom de l’équipe<input id="ntname" required maxlength="60" placeholder="ex. Lyon-La Duchère U15"></label><button class="btn pri">Créer l’équipe</button></form><p class="note">Vous en serez le créateur : c’est vous qui acceptez les demandes des autres utilisateurs.</p></div>
+ </div>
+ ${ui.noTeam?`<p class="note">Connecté : ${esc(me?.email)} · <button class="btn sm" data-act="logout">Se déconnecter</button></p>`:''}`};
 V.equipe=()=>`<h2>Mon équipe</h2><div class="card" style="margin-bottom:14px"><div class="row"><label style="flex:1">Nom de l’équipe<input id="tname" value="${esc(S.team.name)}"></label></div></div>
  <div class="card"><h3>Effectif (${S.team.players.length} joueurs)</h3><div class="scroll"><table><thead><tr><th>Nom</th><th>Numéro</th><th>Poste</th><th>Pied fort</th><th></th></tr></thead><tbody>
  ${S.team.players.map(p=>`<tr data-pid="${p.id}"><td><input data-f="name" value="${esc(p.name)}" aria-label="Nom"></td><td><input data-f="num" type="number" min="1" max="99" value="${esc(p.num)}" style="width:5em" aria-label="Numéro"></td>
   <td><select data-f="pos" aria-label="Poste">${Object.keys(POS).map(k=>`<option value="${k}" ${p.pos===k?'selected':''}>${POS[k].slice(0,-1)}</option>`).join('')}</select></td>
   <td><select data-f="foot" aria-label="Pied fort">${['Droit','Gauche','Les deux'].map(f=>`<option ${p.foot===f?'selected':''}>${f}</option>`).join('')}</select></td>
   <td><button class="btn sm dan" data-rm="${p.id}">${ui.confirm===p.id?'Confirmer ?':'Retirer'}</button></td></tr>`).join('')}</tbody></table></div>
- <form id="addp" class="row" style="margin-top:14px"><input id="np" placeholder="Nom du joueur" required style="flex:2"><input id="nn" type="number" min="1" max="99" placeholder="N°" style="width:5em"><select id="npos">${Object.keys(POS).map(k=>`<option value="${k}">${POS[k].slice(0,-1)}</option>`).join('')}</select><select id="nf"><option>Droit</option><option>Gauche</option><option>Les deux</option></select><button class="btn pri">Ajouter</button></form></div>`;
+ <form id="addp" class="row" style="margin-top:14px"><input id="np" placeholder="Nom du joueur" required style="flex:2"><input id="nn" type="number" min="1" max="99" placeholder="N°" style="width:5em"><select id="npos">${Object.keys(POS).map(k=>`<option value="${k}">${POS[k].slice(0,-1)}</option>`).join('')}</select><select id="nf"><option>Droit</option><option>Gauche</option><option>Les deux</option></select><button class="btn pri">Ajouter</button></form></div>
+ ${cloud&&me?'<div class="card" id="members" style="margin-top:14px"><p class="mute">Chargement des membres…</p></div>':''}`;
 
 V.matchs=()=>`<h2>Matchs</h2><div class="card" style="margin-bottom:14px"><h3>Nouveau match</h3><form id="newm" class="row"><label style="flex:2">Adversaire<input id="mo" required placeholder="Nom de l’adversaire"></label><label>Date<input id="md" type="date" value="${today()}"></label><label>Lieu<select id="mh"><option value="1">Domicile</option><option value="0">Extérieur</option></select></label><button class="btn pri" style="align-self:end">Créer et composer</button></form><p class="note">La composition du dernier match est reprise automatiquement.</p></div>
  <div class="card">${S.matches.map(m=>{const [a,b]=score(m);return `<div class="match"><span class="sc">${a} – ${b}</span><div style="flex:1"><b>${esc(m.opp)}</b> ${m.id===S.cur?'<span class="chip on" style="min-height:0;padding:2px 8px">En cours</span>':''}<br><span class="mute">${frDate(m.date)} · ${m.home?'domicile':'extérieur'} · ${m.events.length} actions</span></div>
@@ -372,14 +415,14 @@ V.reglages=()=>{const n=STATS.filter(s=>S.stats[s.k]).length;const col=t=>STATS.
  <div class="grid2" style="margin-bottom:14px"><div class="card"><h3>Actions négatives</h3>${col('r')}</div><div class="card"><h3>Actions positives</h3>${col('g')}</div></div>
  <div class="card"><h3>Match et sauvegarde</h3><div class="row"><label>Durée d’une mi-temps (min)<input id="half" type="number" min="5" max="60" value="${S.half}" style="width:7em"></label>
  <button class="btn" data-act="json">Sauvegarder (fichier JSON)</button><label class="btn" style="display:flex;color:inherit;font-size:16px">Restaurer une sauvegarde<input type="file" id="imp" accept=".json,application/json" hidden></label>
- <button class="btn dan" data-act="reset">${ui.confirm==='reset'?'Confirmer : tout effacer ?':'Repartir de zéro'}</button></div>
+ ${!cloud||S.role==='owner'?`<button class="btn dan" data-act="reset">${ui.confirm==='reset'?'Confirmer : tout effacer ?':'Repartir de zéro'}</button>`:''}</div>
  <button class="btn" data-act="demo">Charger des données d’exemple</button></div>
  <p class="note">${cloud?'Les données sont enregistrées dans votre compte en ligne et gardées sur cet appareil : sans réseau au bord du terrain, tout est envoyé dès le retour de la connexion.':'Les données sont enregistrées sur cet appareil uniquement.'}</p></div>
  ${cloud&&me?`<div class="card" style="margin-top:14px"><h3>Compte</h3><div class="row"><span>Connecté : <b>${esc(me.email)}</b></span><button class="btn" data-act="logout">Se déconnecter</button></div></div>`:''}`};
 
 /* ---------- rendu & routage ---------- */
 const route=()=>{const h=location.hash.slice(1);return V[h]?h:'match'};
-const loginHTML=()=>`<div class="card" style="max-width:460px;margin:6vh auto"><h2>Connexion</h2><p class="mute">Vos équipes et vos matchs sont enregistrés dans votre compte et retrouvés sur tous vos appareils.</p>
+const loginHTML=()=>`<div class="card" style="max-width:460px;margin:6vh auto"><h2>Connexion</h2><p class="mute">Créez votre compte, puis créez votre équipe ou rejoignez celle de votre club. Vos matchs sont retrouvés sur tous vos appareils et partagés avec votre staff.</p>
  ${window.supabase?'':'<p style="color:var(--minusI)">Connexion impossible pour l’instant : vérifiez votre accès à Internet puis rechargez la page.</p>'}
  <form id="login" style="display:grid;gap:12px"><label>Adresse e-mail<input id="lemail" type="email" autocomplete="email" required></label>
  <label>Mot de passe (6 caractères minimum)<input id="lpass" type="password" autocomplete="current-password" minlength="6"></label>
@@ -388,7 +431,9 @@ const loginHTML=()=>`<div class="card" style="max-width:460px;margin:6vh auto"><
 const lmsg=t=>{const e=$('#lmsg');if(e)e.textContent=t};
 const redirect=()=>location.origin+location.pathname;
 function render(){if(cloud&&!me&&!(S.owner&&!window.supabase)){$('#view').innerHTML=loginHTML();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';setSync('Non connecté');return}$('#nav').hidden=false;
- const r=route();$('#view').innerHTML=V[r]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));$('#teamName').textContent=S.team.name+(isSample&&S.savedAt===0?' · données d’exemple':'')}
+ if(cloud&&me&&ui.noTeam){$('#view').innerHTML=V.equipes();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';return}
+ const r=route();$('#view').innerHTML=V[r]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));$('#teamName').textContent=S.team.name+(isSample&&S.savedAt===0?' · données d’exemple':'');
+ updNav();if(r==='equipe')loadMembers()}
 addEventListener('hashchange',()=>{ui.confirm=null;ui.slot=null;ui.sub=false;render();scrollTo(0,0)});
 setInterval(()=>{const m=M();const c=$('#clock');if(c&&m)c.textContent=fmtT(mtime(m))},500);
 
@@ -435,7 +480,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-slo
  if(d.open){S.cur=d.open;save();location.hash='match';return}
  if(d.bil){ui.bm=d.bil;location.hash='bilan';return}
  if(d.delm){if(ui.confirm!==d.delm){ui.confirm=d.delm;render();return}S.matches=S.matches.filter(x=>x.id!==d.delm);if(S.cur===d.delm)S.cur=S.matches[0]?.id||null;ui.confirm=null;save(['config','del:'+d.delm]);render();return}
+ if(d.team){openTeam(d.team).catch(err=>toast('Erreur : '+(err.message||err)));return}
+ if(d.join){joinTeam(d.join);return}
+ if(d.cancel){sb.from('team_members').delete().eq('team_id',d.cancel).eq('user_id',me.id).then(async r=>{if(r.error){toast('Erreur : '+r.error.message);return}await loadMine();toast('Demande annulée');render()});return}
+ if(d.approve){memberAction(d.approve,true);return}
+ if(d.refuse){const m=(MEM||[]).find(x=>x.user_id===d.refuse);if(m&&m.status==='approved'&&ui.confirm!=='m'+d.refuse){ui.confirm='m'+d.refuse;loadMembers();return}memberAction(d.refuse,false);return}
  const act=d.act;if(!act)return;
+ if(act==='refresh'){pull().then(()=>toast('À jour')).catch(()=>toast('Hors ligne'));return}
+ if(act==='leave'){if(ui.confirm!=='leave'){ui.confirm='leave';loadMembers();return}ui.confirm=null;
+  (async()=>{if(!(await needSync()))return;const r=await sb.from('team_members').delete().eq('team_id',S.teamId).eq('user_id',me.id);if(r.error){toast('Erreur : '+r.error.message);return}
+   ls.rm(LST);S.teamId=null;S.role=null;await pull();toast('Vous avez quitté l’équipe');location.hash=ui.noTeam?'':'match'})();return}
  if(act==='run'){const c=m.clock;if(c.run){c.acc[c.half-1]+=(Date.now()-c.run)/1000;c.run=null}else{if(m.done)m.done=false;c.run=Date.now()}save([m.id])}
  else if(act==='half'){const c=m.clock;if(c.run){c.acc[c.half-1]+=(Date.now()-c.run)/1000;c.run=null}if(c.half===1){c.half=2;toast('Mi-temps : touchez « Reprendre » pour la 2e période')}else{m.done=true;toast('Match terminé')}save([m.id])}
  else if(act==='adv'){addEvent('butAdv',null);toast('But adverse')}
@@ -447,14 +501,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-slo
  else if(act==='pdf'){exportPDF(S.matches.find(x=>x.id===ui.bm)||m);return}
  else if(act==='csv'){exportCSV(S.matches.find(x=>x.id===ui.bm)||m);return}
  else if(act==='json'){saveFile('carnet-de-match-'+today()+'.json',JSON.stringify(S),'application/json');return}
- else if(act==='reset'){if(ui.confirm!=='reset'){ui.confirm='reset';render();return}const keep={teamId:S.teamId,owner:S.owner};S=Object.assign(blank(),keep);ui.confirm=null;save(['config']);toast('Données effacées')}
- else if(act==='demo'){const x=sample();S.team=x.team;S.matches=[...x.matches,...S.matches];S.cur=x.cur;save(['config',...x.matches.map(m=>m.id)]);toast('Exemple chargé');location.hash='match'}
+ else if(act==='reset'){if(ui.confirm!=='reset'){ui.confirm='reset';render();return}const keep={teamId:S.teamId,owner:S.owner,role:S.role};S=Object.assign(blank(),keep);ui.confirm=null;save(['config']);toast('Données effacées')}
+ else if(act==='demo'){const x=sample();S.team={name:S.team.name,players:[...S.team.players,...x.team.players]};S.matches=[...x.matches,...S.matches];S.cur=x.cur;save(['config',...x.matches.map(m=>m.id)]);toast('Exemple chargé');location.hash='match'}
  else if(act==='signup'||act==='magic'){const email=$('#lemail').value.trim(),pw=$('#lpass').value;if(!email){lmsg('Indiquez votre adresse e-mail.');return}if(!sb){lmsg('Service indisponible : vérifiez la connexion.');return}
   (async()=>{try{if(act==='magic'){chk(await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect()}}));lmsg('Lien envoyé : ouvrez l’e-mail reçu sur cet appareil.')}
-   else{if(pw.length<6){lmsg('Choisissez un mot de passe d’au moins 6 caractères.');return}const d=chk(await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect()}}));lmsg(d.session?'Compte créé.':'Compte créé : confirmez votre adresse grâce à l’e-mail reçu, puis connectez-vous.')}}
+   else{if(pw.length<6){lmsg('Choisissez un mot de passe d’au moins 6 caractères.');return}const d=chk(await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect()}}));lmsg(d.session?'Compte créé : bienvenue !':'Compte créé : connectez-vous avec votre e-mail et votre mot de passe.')}}
    catch(e){lmsg('Erreur : '+(e.message||e))}})();return}
  else if(act==='logout'){(async()=>{if(dirty.size)await flush();if(dirty.size){toast('Des données ne sont pas encore envoyées : reconnectez-vous à Internet avant de vous déconnecter');return}
-  await sb.auth.signOut();[LS,LSQ,LSY].forEach(ls.rm);S=blank();SY={pl:[],m:[],ev:{}};me=null;render()})();return}
+  await sb.auth.signOut();[LS,LSQ,LSY,LST].forEach(ls.rm);S=blank();SY={pl:[],m:[],ev:{}};MY=[];FOUND=null;MEM=null;ui.noTeam=false;me=null;render()})();return}
  render()});
 
 document.addEventListener('change',e=>{const t=e.target;
@@ -463,9 +517,11 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='half'){S.half=Math.max(5,Math.min(60,+t.value||45));save()}
  else if(t.id==='tname'){S.team.name=t.value.trim()||'Mon équipe';save();render()}
  else if(t.dataset.f){const p=P(t.closest('tr').dataset.pid);const f=t.dataset.f;p[f]=f==='num'?(+t.value||0):t.value;save()}
- else if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{const o=JSON.parse(x);if(!o.team||!Array.isArray(o.matches))throw 0;o.teamId=S.teamId;o.owner=S.owner;S=o;save(['config',...S.matches.map(m=>m.id)]);toast('Sauvegarde restaurée');render()}).catch(()=>toast('Fichier invalide'))}});
+ else if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{const o=JSON.parse(x);if(!o.team||!Array.isArray(o.matches))throw 0;o.teamId=S.teamId;o.owner=S.owner;o.role=S.role;S=o;save(['config',...S.matches.map(m=>m.id)]);toast('Sauvegarde restaurée');render()}).catch(()=>toast('Fichier invalide'))}});
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='newteam'){const n=$('#ntname').value.trim();if(!n)return;f.querySelector('button').disabled=true;createTeam(n).catch(err=>{toast('Erreur : '+(err.message||err));render()});return}
+ if(f.id==='findteam'){const q=$('#tq').value.trim();if(q.length<2)return;sb.rpc('search_teams',{q}).then(r=>{if(r.error){toast('Erreur : '+r.error.message);return}FOUND=r.data||[];render();const i=$('#tq');if(i)i.value=q});return}
  if(f.id==='login'){if(!sb){lmsg('Service indisponible : vérifiez la connexion.');return}const email=$('#lemail').value.trim(),password=$('#lpass').value;
   if(!password){lmsg('Saisissez votre mot de passe, ou demandez un lien par e-mail.');return}lmsg('Connexion…');
   sb.auth.signInWithPassword({email,password}).then(r=>{if(r.error)lmsg(/invalid/i.test(r.error.message)?'E-mail ou mot de passe incorrect.':/confirm/i.test(r.error.message)?'Confirmez d’abord votre adresse grâce à l’e-mail reçu.':'Erreur : '+r.error.message)});return}
