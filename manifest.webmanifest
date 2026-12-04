@@ -1,0 +1,17 @@
+{
+  "name": "Carnet de match",
+  "short_name": "Carnet",
+  "description": "Statistiques de football en direct : composition, chrono, actions par joueur et bilans.",
+  "lang": "fr",
+  "start_url": "./#match",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#c8102e",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
