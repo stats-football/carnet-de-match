@@ -59,6 +59,9 @@ create index if not exists players_owner_idx on public.players(owner);
 create index if not exists matches_owner_idx on public.matches(owner);
 create index if not exists events_owner_idx  on public.events(owner);
 
+-- Accès à l'API pour les utilisateurs connectés (les règles RLS filtrent ensuite les lignes)
+grant select, insert, update, delete on public.teams, public.players, public.matches, public.events to authenticated;
+
 -- Sécurité : Row Level Security
 alter table public.teams   enable row level security;
 alter table public.players enable row level security;

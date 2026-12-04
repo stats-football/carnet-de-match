@@ -4,6 +4,6 @@
 // La clé « anon » est publique par conception : la sécurité des données repose sur les règles RLS
 // du fichier supabase/schema.sql. Ne mettez JAMAIS ici la clé « service_role ».
 window.CARNET_CONFIG = {
-  url: "https://jpqmbvmvwhwhokzwzpqv.supabase.co",
-  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwcW1idm12d2h3aG9rend6cHF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDcwNDAsImV4cCI6MjExMTk4MzA0MH0.jGEqU7XeZgUxX7vdBA3oviWvYY-fS8S4XGM3wfW96pQ"
+  url: "https://razodtursznnmocjwzkj.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhem9kdHVyc3pubm1vY2p3emtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDg4NDcsImV4cCI6MjExMTk4NDg0N30.fq-NWNZrxK52E7CEt3aB81jWvdu6oDFvO97d8a9vWrI"
 };
