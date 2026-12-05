@@ -247,6 +247,13 @@ a.pl{color:var(--ink);font-weight:600;text-decoration:none}
 a.pl:hover{color:var(--accentInk);text-decoration:underline}
 .heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .dir{font-size:11.5px;color:var(--ink3);text-align:right;margin-top:5px}
+.sensbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left}
+.sensbar .btn{min-height:30px;padding:3px 10px;font-size:12.5px}
+.mir{position:absolute;inset:0;transform:scaleX(-1);pointer-events:none}
+.sens{position:absolute;top:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:3px 12px;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;font-size:12px;pointer-events:none;z-index:2;white-space:nowrap;max-width:90%}
+.sens b{overflow:hidden;text-overflow:ellipsis}
+.sens svg{width:38px;height:12px;flex:none;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sens.l{flex-direction:row-reverse}.sens.l svg{transform:scaleX(-1)}
 .zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
 .zones button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6);display:grid;place-items:center;padding:2px;line-height:1.3}
 .zones button:hover,.zones button:focus-visible{background:rgba(245,196,0,.45);border-color:#fff}
@@ -798,13 +805,13 @@ function modalInner(m){const wrap=(t,body)=>{const again=ui._lm===t;ui._lm=t;ret
  if(ui.cm)return cmModal(m,wrap);
  if(ui.zoneFor){const e=m.events.find(x=>x.i===ui.zoneFor);if(!e){ui.zoneFor=null;return ''}
   return wrap('Position de l’action',`<h3 style="margin-bottom:2px">Où ? ${esc(lab(e.k))}</h3><p class="mute" style="margin:0 0 10px">${esc(P(e.p)?.name||'')} · ${fmtT(e.t)} · touchez l’endroit sur le terrain</p>
-  <div class="pitch pick" data-pick="${e.i}">${LINES}${ZG}${dotsHTML(m.events.filter(x=>x.k===e.k&&x.i!==e.i&&x.z),true)}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} →</div>
+  <div class="pitch pick" data-pick="${e.i}" data-flip="${flipOf(m,e.h)?1:0}">${LINES}${ZG}${mir(flipOf(m,e.h),dotsHTML(m.events.filter(x=>x.k===e.k&&x.i!==e.i&&x.z),true))}${sensHTML(flipOf(m,e.h))}</div>${sensBar(flipOf(m,e.h),e.h||1)}
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-zone="0">Passer (sans zone)</button></div>`)}
  const pk=ui.pick;if(pk){const C=COLL[pk.k];
   if(!pk.ev)return wrap(C.l,`<h3>${esc(C.l)}</h3><p class="mute" style="margin:-4px 0 10px">${fmtT(mtime(m))} · choisissez l’issue</p>${C.groups.map(([g,L])=>`<p style="margin:8px 0 6px"><b>${g}</b></p><div class="outs">${L.map(o=>`<button data-pout="${o}" style="--c:${OUT[o].c}">${OUT[o].l}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="mclose">Annuler</button></div>`);
   const e=m.events.find(x=>x.i===pk.ev);if(!e){ui.pick=null;return ''}
   return wrap('Position sur le terrain',`<h3 style="margin-bottom:2px">Où ? ${esc(lab(e.k))}${e.d&&OUT[e.d]?' · '+OUT[e.d].l.toLowerCase():''}</h3><p class="mute" style="margin:0 0 10px">Touchez l’endroit exact sur le terrain</p>
-   <div class="pitch pick" data-pick="${e.i}">${LINES}${ZG}${dotsHTML(m.events.filter(x=>x.k===e.k&&x.i!==e.i&&x.z>=1000),true)}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} →</div>
+   <div class="pitch pick" data-pick="${e.i}" data-flip="${flipOf(m,e.h)?1:0}">${LINES}${ZG}${mir(flipOf(m,e.h),dotsHTML(m.events.filter(x=>x.k===e.k&&x.i!==e.i&&x.z>=1000),true))}${sensHTML(flipOf(m,e.h))}</div>${sensBar(flipOf(m,e.h),e.h||1)}
    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-act="pskip">Passer (sans position)</button></div>`)}
  if(ui.goal){const us=ui.goal.side==='us';
   return wrap('But',`<h3>But ${esc(us?S.team.name:m.opp)}</h3><form id="goalf" style="display:grid;gap:12px">
@@ -851,7 +858,14 @@ const XL={};Object.entries(COLL).forEach(([k,v])=>XL[k]=v.l);RS.forEach(([c,l])=
 /* Position : 1 à 9 = ancienne zone 3 x 3 (centre de la case) ; 1000 + x*100 + y = point précis en % */
 const ptOf=z=>{if(!z)return null;if(z<=9){const c=Math.floor((z-1)/3),r=(z-1)%3;return [c*33.33+16.67,r*33.33+16.67]}return [Math.floor((z-1000)/100)+.5,(z-1000)%100+.5]};
 const zoneOf=z=>{const p=ptOf(z);if(!p)return 0;return Math.min(3,Math.floor(p[0]/25))*3+Math.min(2,Math.floor(p[1]*3/100))+1};
-const posZ=(el,e)=>{const R=el.getBoundingClientRect();const x=Math.max(0,Math.min(99,Math.floor((e.clientX-R.left)/R.width*100))),y=Math.max(0,Math.min(99,Math.floor((e.clientY-R.top)/R.height*100)));return 1000+x*100+y};
+/* Sens du jeu sur les terrains de saisie : les positions sont toujours enregistrées « nous attaquons vers la droite » ;
+   si l'équipe attaque vers la gauche pendant cette mi-temps, l'affichage et le toucher sont retournés. */
+const flipOf=(m,h)=>{const X=(m&&m.extra)||{};return (h||1)===1?!!X.dir1:(X.dir2!=null?!!X.dir2:!X.dir1)};
+const mir=(f,html)=>f?`<div class="mir">${html}</div>`:html;
+const ARW='<svg viewBox="0 0 40 12" aria-hidden="true"><path d="M2 6h34M30 1l6 5-6 5"/></svg>';
+const sensHTML=f=>`<div class="sens ${f?'l':''}" aria-hidden="true"><b>${esc(S.team.name)}</b>${ARW}</div>`;
+const sensBar=(f,h,hint)=>`<div class="dir sensbar"><span>Sens d’attaque de ${esc(S.team.name)} ${f?'←':'→'} · ${h===2?'2e':'1re'} mi-temps${hint?' · '+hint:''}</span><button type="button" class="btn sm" data-act="flip" data-h="${h}" title="À utiliser si l’équipe attaque de l’autre côté">⇄ Inverser le sens</button></div>`;
+const posZ=(el,e)=>{const R=el.getBoundingClientRect();let x=Math.max(0,Math.min(99,Math.floor((e.clientX-R.left)/R.width*100)));if(el.dataset.flip==='1')x=99-x;const y=Math.max(0,Math.min(99,Math.floor((e.clientY-R.top)/R.height*100)));return 1000+x*100+y};
 function dotsHTML(L,faint){return L.map(e=>{const p=ptOf(e.z);if(!p)return '';const c=(OUT[e.d]||{}).c||(e.k==='cFauteC'?'#ef4444':e.k==='cFauteS'?'#f5c400':/[Rr]ecup/.test(e.k)?'#16a34a':'#2559c9');const opp=/A$/.test(e.k);
  return `<i class="dot ${opp?'opp':''}" style="left:${p[0]}%;top:${p[1]}%;--c:${c};${faint?'opacity:.35':''}" title="${esc(lab(e.k))}${e.d&&OUT[e.d]?' · '+esc(OUT[e.d].l):''} · ${minOf(e.t)}’"></i>`}).join('')}
 const legend=keys=>`<div class="leg">${keys.map(o=>`<span><i style="background:${OUT[o].c}"></i>${OUT[o].l}</span>`).join('')}</div>`;
@@ -880,8 +894,9 @@ function cmModal(m,wrap){const st=ui.cm,d=CS[st.t];const opt=(f,v,l,c)=>`<button
   :d.types?`<div class="opts" style="grid-template-columns:1fr 1fr">${d.types.map((l,i)=>po('side',i,'Faute '+l.toLowerCase(),i?'#f5c400':'#ef4444')).join('')}</div>`:'';
  const below=pt?pt[1]<52:true;
  const pop=has&&choices?`<div class="pop ${below?'below':'above'}" style="top:${pt?pt[1]:50}%">${choices}</div>`:'';
- const pitch=d.pos?`<div class="pitch pick" data-cmpick="1">${LINES}${ZG}${dotsHTML(m.events.filter(x=>ks.includes(x.k)&&x.z),true)}${pt?`<i class="dot new" style="left:${pt[0]}%;top:${pt[1]}%"></i>`:''}${pop}</div>
-  <div class="dir">Sens d’attaque de ${esc(S.team.name)} → · ${has&&choices?'choisissez l’issue, ou touchez ailleurs pour déplacer':'touchez l’endroit de l’action'}</div>`:'';
+ const hh=m.clock.half,fl=flipOf(m,hh);
+ const pitch=d.pos?`<div class="pitch pick" data-cmpick="1" data-flip="${fl?1:0}">${LINES}${ZG}${mir(fl,dotsHTML(m.events.filter(x=>ks.includes(x.k)&&x.z),true)+(pt?`<i class="dot new" style="left:${pt[0]}%;top:${pt[1]}%"></i>`:''))}${sensHTML(fl)}${pop}</div>
+  ${sensBar(fl,hh,has&&choices?'choisissez l’issue, ou touchez ailleurs pour déplacer':'touchez l’endroit de l’action')}`:'';
  const foot=d.pos?`<button class="btn" data-act="mclose">Annuler</button><button class="btn" data-act="cmnopos">Sans position</button>`:`<button class="btn" data-act="mclose">Annuler</button><button class="btn pri" data-act="cmsave" ${st.rs.length?'':'disabled'}>Enregistrer</button>`;
  return wrap(d.l,`<div class="mh"><span class="ci">${`<svg viewBox="0 0 24 24">${CICO[st.t]}</svg>`}</span><div style="flex:1"><h3 style="margin:0">${d.l}</h3><p class="mute" style="margin:0;font-size:13px">${fmtT(mtime(m))} · ${m.clock.half===2?'2e':'1re'} mi-temps</p></div></div>${who}${multi}${pitch}<div class="row" style="margin-top:14px;justify-content:flex-end">${foot}</div>`)}
 function cmSave(m,z){const st=ui.cm,d=CS[st.t];ui.cm=null;
@@ -962,7 +977,7 @@ function editModal(m,wrap){const E=ui.edit;
  const grp=(COLL[D.k]||{}).groups;
  const outs=grp?grp.map(([g,L])=>`<p class="lbl">${g}</p><div class="opts">${L.map(o=>opt('d',o,o==='arret'?'Arrêtée':OUT[o].l,OUT[o].c)).join('')}</div>`).join(''):'';
  const canPos=!!D.z||hasZone(D.k)||(D.k in COLL);const pt=D.z?ptOf(D.z):null;
- const pos=canPos?`<p class="lbl">Position ${D.z?'':'<span class="mute">(non renseignée)</span>'}</p><div class="pitch pick" data-edpick="1">${LINES}${ZG}${pt?`<i class="dot new" style="left:${pt[0]}%;top:${pt[1]}%"></i>`:''}</div>
+ const pos=canPos?`<p class="lbl">Position ${D.z?'':'<span class="mute">(non renseignée)</span>'}</p><div class="pitch pick" data-edpick="1" data-flip="${flipOf(m,D.h||e.h)?1:0}">${LINES}${ZG}${mir(flipOf(m,D.h||e.h),pt?`<i class="dot new" style="left:${pt[0]}%;top:${pt[1]}%"></i>`:'')}${sensHTML(flipOf(m,D.h||e.h))}</div>${sensBar(flipOf(m,D.h||e.h),D.h||e.h||1)}
   <div class="row" style="justify-content:space-between;margin-top:4px"><span class="dir" style="margin:0">Touchez le terrain pour ${D.z?'déplacer':'placer'} l’action</span>${D.z?'<button class="btn sm" data-edv="z:0">Retirer la position</button>':''}</div>`:'';
  return wrap('Modifier l’action',`<div class="mh"><div style="flex:1"><h3 style="margin:0">Modifier : ${esc(elab(D.k))}</h3><p class="mute" style="margin:0;font-size:13px">notée à ${fmtT(e.t)}, ${e.h===2?'2e':'1re'} mi-temps</p></div></div>
   ${pair}<div class="edf">${stat}${who}${ass}<div class="row" style="flex-wrap:nowrap"><label>Minute<input id="edm" type="number" inputmode="numeric" min="1" max="150" value="${D.min}" style="width:6.5em"></label>
@@ -1318,6 +1333,7 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
  else if(act==='manage')ui.manage=!ui.manage;
  else if(act==='mclose')closeModals();
  else if(act==='clk'){closeModals();ui.clk=1}
+ else if(act==='flip'){const h=+d.h||m.clock.half;if(ui.edit&&ui.edit.dr)edRead();m.extra=Object.assign({},m.extra,{['dir'+h]:!flipOf(m,h)});save([m.id]);toast(`${h===2?'2e':'1re'} mi-temps : ${S.team.name} attaque vers la ${flipOf(m,h)?'gauche':'droite'}`)}
  else if(act==='htb'){ui.bm=m.id;ui.period='1';location.hash='bilan';return}
  else if(act==='pskip'){const ev=m.events.find(x=>x.i===ui.pick?.ev);if(ev){afterPick(m,ev);return}ui.pick=null}
  else if(act==='install'){if(deferredInstall){const p=deferredInstall;p.prompt();p.userChoice.finally(()=>{deferredInstall=null;updInstall();render()})}else location.hash='reglages';return}
