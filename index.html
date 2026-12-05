@@ -300,6 +300,47 @@ a.pl:hover{color:var(--accentInk);text-decoration:underline}
 .ck{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);border-radius:10px;min-height:48px;font-size:15px;color:var(--ink);font-weight:600}
 .ck input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
 @media(max-width:480px){.outs{grid-template-columns:1fr 1fr}}
+/* ---------- stats collectives : un bouton par statistique ---------- */
+.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
+.ctile{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:14px;min-height:72px;box-shadow:var(--sh);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .1s}
+.ctile:hover{border-color:var(--accent)}.ctile:active{transform:scale(.98)}
+.ci{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk)}
+.ci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ct b{font-size:15px;font-weight:600}.ct small{font-size:12.5px;color:var(--ink3)}
+.cplus{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;font-weight:500;line-height:1}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.maps.one{grid-template-columns:1fr}
+@media(max-width:860px){.maps{grid-template-columns:1fr}}
+.gmh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gmh h4{margin:0;font-size:14.5px;font-weight:600}.gmh h4 .mute{font-weight:500;margin-left:4px}
+.gms{display:flex;gap:10px}
+.gms label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);margin:0;font-weight:500}
+.gms select{width:auto;min-height:0;height:28px;padding:0 22px 0 8px;font-size:13px;border-radius:7px}
+.cells{position:absolute;inset:0;display:grid}
+.cells span{border:1px solid rgba(255,255,255,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);line-height:1.1}
+.cells b{font-size:17px;font-weight:700}.cells small{font-size:11px;opacity:.9}
+.cells.withdots span{align-items:flex-start;justify-content:flex-start;padding:4px 6px}
+.cells.withdots b{font-size:13px}.cells.withdots small{font-size:10px}
+.segs{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:2px;margin-bottom:8px}
+.segs button{border:0;background:none;color:var(--ink2);font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:7px;min-height:0;cursor:pointer}
+.segs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh);font-weight:600}
+.sum2{margin-top:6px}
+.mh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.lbl{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:16px 0 7px}
+.segb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts.one{grid-template-columns:1fr}
+@media(max-width:480px){.opts{grid-template-columns:1fr 1fr}}
+.opt{position:relative;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:10px;min-height:46px;font-weight:600;font-size:14px;padding:6px 10px;cursor:pointer;text-align:center}
+.opt[style*="--c"]{padding-left:22px;text-align:left}
+.opt[style*="--c"]::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--c)}
+.opt:hover{background:var(--hover)}
+.opt.on{border-color:var(--accent);background:var(--accentSoft);color:var(--accentInk);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.chk{text-align:left;padding-left:40px}
+.opt.chk::before{content:"";position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:4px;border:1.5px solid var(--line2);background:var(--surface)}
+.opt.chk.on::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.pitch.off{opacity:.45;filter:grayscale(.4)}
 /* sans menu (connexion, choix d'équipe) : simple barre du haut */
 body:has(nav[hidden]) .top{position:sticky;inset:0 0 auto 0;width:auto;height:auto;flex-direction:row;align-items:center;padding:12px clamp(16px,3vw,40px);border-right:0;border-bottom:1px solid var(--line)}
 body:has(nav[hidden]) .brand{border:0;margin:0 auto 0 0;padding:0}
@@ -596,9 +637,10 @@ function playerOpts(m,sel,none){const on=m.lineup.filter(Boolean).map(P).filter(
  const o=p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`;
  return `<option value="">${none}</option>${on.length?`<optgroup label="Sur le terrain">${on.map(o).join('')}</optgroup>`:''}${off.length?`<optgroup label="Remplaçants">${off.map(o).join('')}</optgroup>`:''}`}
 function modalHTML(m){const wrap=(t,body)=>`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="card">${body}</div></div>`;
+ if(ui.cm)return cmModal(m,wrap);
  if(ui.zoneFor){const e=m.events.find(x=>x.i===ui.zoneFor);if(!e){ui.zoneFor=null;return ''}
-  return wrap('Zone de l’action',`<h3 style="margin-bottom:2px">Où ? ${esc(lab(e.k))}</h3><p class="mute" style="margin:0 0 10px">${esc(P(e.p)?.name||'')} · ${fmtT(e.t)} · touchez la zone du terrain</p>
-  <div class="pitch">${LINES}<div class="zones">${[0,1,2].map(r=>[0,1,2].map(c=>`<button data-zone="${c*3+r+1}">${ZR[r]}<br>${['Défense','Milieu','Attaque'][c]}</button>`).join('')).join('')}</div></div><div class="dir">Sens d’attaque de ${esc(S.team.name)} →</div>
+  return wrap('Position de l’action',`<h3 style="margin-bottom:2px">Où ? ${esc(lab(e.k))}</h3><p class="mute" style="margin:0 0 10px">${esc(P(e.p)?.name||'')} · ${fmtT(e.t)} · touchez l’endroit sur le terrain</p>
+  <div class="pitch pick" data-pick="${e.i}">${LINES}${dotsHTML(m.events.filter(x=>x.k===e.k&&x.i!==e.i&&x.z),true)}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} →</div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-zone="0">Passer (sans zone)</button></div>`)}
  const pk=ui.pick;if(pk){const C=COLL[pk.k];
   if(!pk.ev)return wrap(C.l,`<h3>${esc(C.l)}</h3><p class="mute" style="margin:-4px 0 10px">${fmtT(mtime(m))} · choisissez l’issue</p>${C.groups.map(([g,L])=>`<p style="margin:8px 0 6px"><b>${g}</b></p><div class="outs">${L.map(o=>`<button data-pout="${o}" style="--c:${OUT[o].c}">${OUT[o].l}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="mclose">Annuler</button></div>`);
@@ -643,30 +685,74 @@ V.match=()=>{const m=M();if(!m)return `<div class="card"><h2>Aucun match</h2><p 
 /* ---------- stats collectives ---------- */
 const OUT={but:{l:'Marquée',c:'#16a34a'},arret:{l:'Arrêtée par le gardien',c:'#2563eb'},contre:{l:'Contrée',c:'#7c3aed'},dessus:{l:'Au-dessus',c:'#f97316'},cote:{l:'À côté',c:'#ef4444'},poteau:{l:'Barre ou poteau',c:'#ca8a04'},ok:{l:'Réussi',c:'#16a34a'},ko:{l:'Manqué',c:'#ef4444'}};
 const TIR=[['Cadrée',['but','arret','contre']],['Hors cadre',['dessus','cote','poteau']]],CEN=[['Issue',['ok','ko']]];
-const COLL={cTir:{l:'Frappe',groups:TIR},cTirA:{l:'Frappe adverse',groups:TIR},cCentre:{l:'Centre',groups:CEN},cCentreA:{l:'Centre adverse',groups:CEN},cFauteC:{l:'Faute commise',groups:null},cFauteS:{l:'Faute subie',groups:null}};
+const COLL={cTir:{l:'Frappe',groups:TIR},cTirA:{l:'Frappe adverse',groups:TIR},cCentre:{l:'Centre',groups:CEN},cCentreA:{l:'Centre adverse',groups:CEN},cFauteC:{l:'Faute commise',groups:null},cFauteS:{l:'Faute subie',groups:null},cRecup:{l:'Récupération de balle',groups:null},cRecupA:{l:'Récupération adverse',groups:null}};
 const RS=[['Sol','Ressorties au sol au-delà de la médiane'],['Aer','Ressorties aériennes au-delà de la médiane'],['Conc','Ressorties avec conclusion (centre ou tir)'],['Ok','Ressorties abouties'],['Ko','Ressorties non abouties']];
 const XL={};Object.entries(COLL).forEach(([k,v])=>XL[k]=v.l);RS.forEach(([c,l])=>{XL['rs'+c]=l.replace('Ressorties','Ressortie').replace('abouties','aboutie');XL['rs'+c+'A']=XL['rs'+c]+' (adversaire)'});
-const zoneOf=z=>{if(!z)return 0;if(z<=9)return z;const x=Math.floor((z-1000)/100),y=(z-1000)%100;return Math.min(2,Math.floor(x/33.4))*3+Math.min(2,Math.floor(y/33.4))+1};
-function dotsHTML(L,faint){return L.filter(e=>e.z>=1000).map(e=>{const x=Math.floor((e.z-1000)/100),y=(e.z-1000)%100;const c=(OUT[e.d]||{}).c||(e.k.endsWith('C')?'#ef4444':'#facc15');const opp=/A$/.test(e.k);
- return `<i class="dot ${opp?'opp':''}" style="left:${x}%;top:${y}%;--c:${c};${faint?'opacity:.35':''}" title="${esc(lab(e.k))}${e.d&&OUT[e.d]?' · '+esc(OUT[e.d].l):''} · ${minOf(e.t)}’"></i>`}).join('')}
+/* Position : 1 à 9 = ancienne zone 3 x 3 (centre de la case) ; 1000 + x*100 + y = point précis en % */
+const ptOf=z=>{if(!z)return null;if(z<=9){const c=Math.floor((z-1)/3),r=(z-1)%3;return [c*33.33+16.67,r*33.33+16.67]}return [Math.floor((z-1000)/100)+.5,(z-1000)%100+.5]};
+const zoneOf=z=>{const p=ptOf(z);if(!p)return 0;return Math.min(2,Math.floor(p[0]/33.34))*3+Math.min(2,Math.floor(p[1]/33.34))+1};
+const posZ=(el,e)=>{const R=el.getBoundingClientRect();const x=Math.max(0,Math.min(99,Math.floor((e.clientX-R.left)/R.width*100))),y=Math.max(0,Math.min(99,Math.floor((e.clientY-R.top)/R.height*100)));return 1000+x*100+y};
+function dotsHTML(L,faint){return L.map(e=>{const p=ptOf(e.z);if(!p)return '';const c=(OUT[e.d]||{}).c||(e.k==='cFauteC'?'#ef4444':e.k==='cFauteS'?'#f5c400':/[Rr]ecup/.test(e.k)?'#16a34a':'#2559c9');const opp=/A$/.test(e.k);
+ return `<i class="dot ${opp?'opp':''}" style="left:${p[0]}%;top:${p[1]}%;--c:${c};${faint?'opacity:.35':''}" title="${esc(lab(e.k))}${e.d&&OUT[e.d]?' · '+esc(OUT[e.d].l):''} · ${minOf(e.t)}’"></i>`}).join('')}
 const legend=keys=>`<div class="leg">${keys.map(o=>`<span><i style="background:${OUT[o].c}"></i>${OUT[o].l}</span>`).join('')}</div>`;
+/* Découpage des cartes : zones dans la longueur, couloirs dans la largeur (2 à 5), mémorisé par carte */
+const GR=ls.get('carnet-grid',{});const grid=id=>Object.assign({c:3,r:3},GR[id]);
+function gridMap(id,title,L,o={}){const g=grid(id);const cnt=Array(g.c*g.r).fill(0);
+ L.forEach(e=>{const p=ptOf(e.z);if(!p)return;cnt[Math.min(g.r-1,Math.floor(p[1]*g.r/100))*g.c+Math.min(g.c-1,Math.floor(p[0]*g.c/100))]++});
+ const mx=Math.max(1,...cnt),n=cnt.reduce((a,b)=>a+b,0),col=o.tone==='r'?'239,68,68':o.tone==='b'?'37,89,201':'34,197,94';
+ const sel=(d,v)=>`<select data-grid="${id}" data-dim="${d}" aria-label="${d==='c'?'Nombre de zones':'Nombre de couloirs'}">${[2,3,4,5].map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+ return `<div class="gm"><div class="gmh"><h4>${esc(title)} <span class="mute">${n}</span></h4><div class="gms"><label>Zones ${sel('c',g.c)}</label><label>Couloirs ${sel('r',g.r)}</label></div></div>${o.top||''}
+  <div class="pitch">${LINES}<div class="cells ${o.dots?'withdots':''}" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr)">${cnt.map(v=>`<span style="background:rgba(${col},${(v?0.14+0.56*v/mx:0).toFixed(2)})">${v?`<b>${v}</b><small>${Math.round(100*v/n)} %</small>`:''}</span>`).join('')}</div>${o.dots?dotsHTML(L):''}</div>
+  <div class="dir">Sens d’attaque de ${esc(S.team.name)} →</div>${o.bottom||''}</div>`}
 function collSummary(L,groups){const by=o=>L.filter(e=>e.d===o).length;
  return groups?groups.map(([g,os])=>`<div class="sumr"><b>${g} : ${os.reduce((a,o)=>a+by(o),0)}</b><span>${os.map(o=>`${OUT[o].l.toLowerCase()} ${by(o)}`).join(' · ')}</span></div>`).join(''):''}
-V.collectif=()=>{const m=M();if(!m)return V.match();const E=k=>m.events.filter(e=>e.k===k);const X=m.extra||{};
- const side=(k,who)=>{const L=E(k);return `<div class="cside"><button class="btn big ${/[AS]$/.test(k)?'':'pri'}" data-cnew="${k}">+ ${esc(COLL[k].l)} <span>(${esc(who)})</span></button><p class="tot"><b>${L.length}</b> au total</p>${collSummary(L,COLL[k].groups)}</div>`};
- const sec=(t,kA,kB,keys)=>{const all=[...E(kA),...E(kB)];return `<div class="card csec"><h3>${t}</h3><div class="grid2">${side(kA,kA==='cFauteC'?'par '+short(S.team.name):S.team.name)}${side(kB,kB==='cFauteS'?'par '+short(S.team.name):m.opp)}</div>
-  <div class="pitch map">${LINES}${dotsHTML(all)}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} → ${keys?'· ● nous ○ adversaire':''}</div>${keys?legend(keys):'<div class="leg"><span><i style="background:#ef4444"></i>Commise</span><span><i style="background:#facc15"></i>Subie</span></div>'}</div>`};
- const rsCol=(sfx,who)=>`<div><p style="margin:0 0 8px"><b>${esc(who)}</b></p>${RS.map(([c,l])=>`<button class="tap ${c==='Ko'?'r':'g'}" data-rs="${c+sfx}" style="width:100%;margin-bottom:6px"><span>${l}</span><b>${E('rs'+c+sfx).length}</b></button>`).join('')}</div>`;
+/* Une statistique collective = un bouton ; la fenêtre demande les détails puis la position */
+const CICO={tir:'<path d="M4 18 15 7"/><circle cx="17.5" cy="5.5" r="3"/><path d="M4 13l3 0M7 20l0-3"/>',centre:'<path d="M4 19C6 9 14 5 20 6"/><path d="m16 3 4 3-3 4"/>',faute:'<path d="M5 20 15 10"/><circle cx="17" cy="7" r="3.5"/><path d="M3.5 14.5 9.5 20.5"/>',recup:'<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/>',rs:'<path d="M4 18h6V12h6V6h4"/><path d="m17 3 3 3-3 3"/>'};
+const CS={tir:{l:'Frappe',ks:['cTir','cTirA'],outs:TIR,pos:1},centre:{l:'Centre',ks:['cCentre','cCentreA'],outs:CEN,pos:1},
+ faute:{l:'Faute',ks:['cFauteC','cFauteS'],types:['Commise','Subie'],pos:1},recup:{l:'Récupération de balle',ks:['cRecup','cRecupA'],pos:1},
+ rs:{l:'Ressortie de balle',multi:1}};
+function cmModal(m,wrap){const st=ui.cm,d=CS[st.t];const opt=(f,v,l,c)=>`<button class="opt ${String(st[f])===String(v)?'on':''}" data-cmv="${f}:${v}" ${c?`style="--c:${c}"`:''}>${l}</button>`;
+ const who=d.types?`<p class="lbl">Type</p><div class="segb">${d.types.map((l,i)=>opt('side',i,`Faute ${l.toLowerCase()}`)).join('')}</div>`
+  :`<p class="lbl">Équipe</p><div class="segb">${opt('side',0,esc(S.team.name))}${opt('side',1,esc(m.opp))}</div>`;
+ const outs=d.outs?d.outs.map(([g,L])=>`<p class="lbl">${g}</p><div class="opts">${L.map(o=>opt('out',o,OUT[o].l,OUT[o].c)).join('')}</div>`).join(''):'';
+ const multi=d.multi?`<p class="lbl">Caractéristiques (plusieurs choix possibles)</p><div class="opts one">${RS.map(([c,l])=>`<button class="opt chk ${st.rs.includes(c)?'on':''}" data-cmv="rs:${c}">${l.replace('Ressorties ','')}</button>`).join('')}</div>`:'';
+ const k=d.ks?d.ks[st.side]:null;const ready=!d.outs||st.out;
+ const pitch=d.pos?`<p class="lbl">Position ${ready?'':'<span class="mute">(choisissez d’abord l’issue)</span>'}</p><div class="pitch ${ready?'pick':'off'}" data-cmpick="1">${LINES}${dotsHTML(m.events.filter(x=>x.k===k&&x.z),true)}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} → · touchez l’endroit pour enregistrer</div>`:'';
+ const foot=d.pos?`<button class="btn" data-act="mclose">Annuler</button><button class="btn" data-act="cmsave" ${ready?'':'disabled'}>Enregistrer sans position</button>`:`<button class="btn" data-act="mclose">Annuler</button><button class="btn pri" data-act="cmsave" ${st.rs.length?'':'disabled'}>Enregistrer</button>`;
+ return wrap(d.l,`<div class="mh"><span class="ci">${`<svg viewBox="0 0 24 24">${CICO[st.t]}</svg>`}</span><div><h3 style="margin:0">${d.l}</h3><p class="mute" style="margin:0;font-size:13px">${fmtT(mtime(m))} · ${m.clock.half===2?'2e':'1re'} mi-temps</p></div></div>${who}${outs}${multi}${pitch}<div class="row" style="margin-top:16px;justify-content:flex-end">${foot}</div>`)}
+function cmSave(m,z){const st=ui.cm,d=CS[st.t];ui.cm=null;
+ if(d.multi){st.rs.forEach(c=>addEvent('rs'+c+(st.side?'A':''),null));toast('Ressortie enregistrée');render();return}
+ const ev=addEvent(d.ks[st.side],null,Object.assign({},st.out?{d:st.out}:{},z?{z}:{}));toast(lab(ev.k)+' enregistrée');
+ if(ev.k==='cTir'&&ev.d==='but'){ui.goal={side:'us',min:minOf(ev.t)}}
+ else if(ev.k==='cTirA'&&ev.d==='but'){m.events.push({i:uid(),t:ev.t,h:ev.h,p:null,k:'butAdv'});save([m.id]);toast('But adverse ajouté au score')}
+ render()}
+V.collectif=()=>{const m=M();if(!m)return V.match();const E=k=>m.events.filter(e=>e.k===k);const X=m.extra||{};const us='Nous';
+ const sub=t=>{const d=CS[t];if(d.multi){const a=RS.reduce((s,[c])=>s+E('rs'+c).length,0),b=RS.reduce((s,[c])=>s+E('rs'+c+'A').length,0);return `${esc(us)} ${a} · Adv. ${b}`}
+  const [a,b]=d.ks.map(k=>E(k).length);return d.types?`Commises ${a} · Subies ${b}`:`${esc(us)} ${a} · Adv. ${b}`};
+ const tiles=Object.keys(CS).map(t=>`<button class="ctile" data-cm="${t}"><span class="ci"><svg viewBox="0 0 24 24">${CICO[t]}</svg></span><span class="ct"><b>${CS[t].l}</b><small>${sub(t)}</small></span><span class="cplus" aria-hidden="true">+</span></button>`).join('');
+ const mf=t=>(ui.mf||{})[t]||'all';
+ const filt=(t,labels)=>`<div class="segs">${labels.map(([v,l])=>`<button class="${mf(t)===v?'on':''}" data-mf="${t}:${v}">${l}</button>`).join('')}</div>`;
+ const pickL=(t,ks)=>{const f=mf(t);return (f==='all'?ks:[ks[f==='1'?1:0]]).flatMap(E)};
+ const map=(t,title,tone,extra)=>{const d=CS[t];const L=pickL(t,d.ks);
+  return `<div class="card">${gridMap(d.ks[0],title,L,{dots:1,tone,top:filt(t,d.types?[['all','Toutes'],['0','Commises'],['1','Subies']]:[['all','Les deux'],['0',us],['1','Adversaire']]),bottom:extra?extra(L):''})}</div>`};
  const fsel=(id,v)=>`<select id="${id}"><option value="">Non renseigné</option>${Object.keys(FORMS).map(f=>`<option ${f===v?'selected':''}>${esc(f)}</option>`).join('')}</select>`;
+ const rsRows=RS.map(([c,l])=>`<tr><td>${l}</td><td class="n">${E('rs'+c).length}</td><td class="n">${E('rs'+c+'A').length}</td></tr>`).join('');
  return `${boardHTML(m)}
- ${sec('Frappes','cTir','cTirA',['but','arret','contre','dessus','cote','poteau'])}
- ${sec('Centres','cCentre','cCentreA',['ok','ko'])}
- ${sec('Fautes','cFauteC','cFauteS',null)}
- <div class="card csec"><h3>Sorties de balle (ressorties)</h3><div class="grid2">${rsCol('',S.team.name)}${rsCol('A',m.opp)}</div><p class="note">Une touche = une ressortie de plus. « Annuler » dans le tableau de score retire la dernière saisie.</p></div>
- <div class="card csec"><h3>Dispositif adverse · ${esc(m.opp)}</h3><div class="grid2">
-  <div><label>Phase offensive (avec le ballon)${fsel('oppOff',X.oppOff)}</label>${X.oppOff?`<div class="mini">${miniForm(X.oppOff,'#1d4ed8')}</div>`:''}</div>
-  <div><label>Phase défensive (sans le ballon)${fsel('oppDef',X.oppDef)}</label>${X.oppDef?`<div class="mini">${miniForm(X.oppDef,'#1d4ed8')}</div>`:''}</div></div>
-  <label style="margin-top:12px">Composition et remarques (joueurs clés, numéros, consignes…)<textarea id="oppNote" rows="3" maxlength="1000">${esc(X.oppNote||'')}</textarea></label></div>
+ <div class="ctiles">${tiles}</div>
+ <div class="ph" style="margin:22px 0 12px"><div><h2 style="font-size:18px">Cartes du terrain</h2><p>Réglez le nombre de zones et de couloirs de chaque carte · ● ${esc(us)} ○ adversaire</p></div></div>
+ <div class="maps">
+  ${map('tir','Frappes','b',L=>legend(['but','arret','contre','dessus','cote','poteau'])+`<div class="sum2">${collSummary(L,TIR)}</div>`)}
+  ${map('recup','Récupérations de balle','g')}
+  ${map('centre','Centres','b',L=>legend(['ok','ko'])+`<div class="sum2">${collSummary(L,CEN)}</div>`)}
+  ${map('faute','Fautes','r',()=>'<div class="leg"><span><i style="background:#ef4444"></i>Commise</span><span><i style="background:#f5c400"></i>Subie</span></div>')}
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>Ressorties de balle</h3><table><thead><tr><th></th><th class="n">${esc(us)}</th><th class="n">Adv.</th></tr></thead><tbody>${rsRows}</tbody></table></div>
+  <div class="card"><h3>Dispositif adverse · ${esc(m.opp)}</h3><div class="grid2" style="gap:12px">
+   <div><label>Phase offensive${fsel('oppOff',X.oppOff)}</label>${X.oppOff?`<div class="mini">${miniForm(X.oppOff,'#1d4ed8')}</div>`:''}</div>
+   <div><label>Phase défensive${fsel('oppDef',X.oppDef)}</label>${X.oppDef?`<div class="mini">${miniForm(X.oppDef,'#1d4ed8')}</div>`:''}</div></div>
+   <label style="margin-top:12px">Composition et remarques<textarea id="oppNote" rows="3" maxlength="1000" placeholder="Joueurs clés, numéros, consignes…">${esc(X.oppNote||'')}</textarea></label></div>
+ </div>
  ${factsHTML(m,true)}
  ${modalHTML(m)}`};
 
@@ -692,8 +778,9 @@ V.bilan=()=>{if(!S.matches.length)return '<div class="card"><h2>Bilans</h2><p cl
  const hasColl=Object.keys(COLL).some(k=>ev(k).length)||RS.some(([c])=>ev('rs'+c).length||ev('rs'+c+'A').length);
  const cboxes=hasColl?[box('Frappes <span class="mute">(nous / adv.)</span>',[['Frappes',two('cTir')],['Cadrées',two('cTir',['but','arret','contre'])],['· marquées',two('cTir','but')],['· arrêtées par le gardien',two('cTir','arret')],['· contrées',two('cTir','contre')],['Hors cadre',two('cTir',['dessus','cote','poteau'])],['· au-dessus',two('cTir','dessus')],['· à côté',two('cTir','cote')],['· barre ou poteau',two('cTir','poteau')]]),
   box('Centres <span class="mute">(nous / adv.)</span>',[['Centres',two('cCentre')],['Réussis',two('cCentre','ok')],['Manqués',two('cCentre','ko')]])+box('Fautes',[['Fautes commises',ev('cFauteC').length],['Fautes subies',ev('cFauteS').length]]),
+  box('Récupérations <span class="mute">(nous / adv.)</span>',[['Récupérations de balle',two('cRecup')]]),
   box('Ressorties <span class="mute">(nous / adv.)</span>',RS.map(([c,l])=>[l.replace('Ressorties ',''),`${ev('rs'+c).length} / ${ev('rs'+c+'A').length}`]))].join(''):'';
- const cmaps=['cTir','cCentre','cFauteC'].map((k,i)=>{const L=i===2?[...ev('cFauteC'),...ev('cFauteS')]:[...ev(k),...ev(k+'A')];return L.some(e=>e.z>=1000)?`<div><h4>${['Frappes','Centres','Fautes'][i]}</h4><div class="pitch map">${LINES}${dotsHTML(L)}</div></div>`:''}).join('');
+ const cmaps=[['cTir','Frappes','b'],['cRecup','Récupérations de balle','g'],['cCentre','Centres','b'],['cFauteC','Fautes','r']].map(([k,l,t])=>{const L=(k==='cFauteC'?[...ev('cFauteC'),...ev('cFauteS')]:[...ev(k),...ev(k+'A')]).filter(e=>e.z);return L.length?gridMap(k,l,L,{dots:1,tone:t}):''}).join('');
  const X=(!all&&m.extra)||{};
  const zk=zoneKeys().filter(k=>ALL().some(s=>s.k===k));
  const st=enabled().filter(s=>s.k!=='passOk'&&s.k!=='passKo');const played=S.team.players.filter(p=>c[p.id]||min[p.id]);
@@ -706,10 +793,10 @@ V.bilan=()=>{if(!S.matches.length)return '<div class="card"><h2>Bilans</h2><p cl
   <button class="btn pri" data-act="pdf">Exporter en PDF</button><button class="btn" data-act="csv">Exporter en CSV</button></div></div>
  <div class="row" style="margin-bottom:12px">${[['all',all?'Matchs entiers':'Total match'],['1',all?'1res mi-temps':'1re mi-temps'],['2',all?'2es mi-temps':'2e mi-temps']].map(([v,l])=>`<button class="chip ${ui.period===v?'on':''}" data-per="${v}">${l}</button>`).join('')}</div>
  <div class="card" style="margin-bottom:14px"><h3>Bilan collectif${all?' cumulé':''}</h3><div class="coll">${coll}</div></div>
- ${hasColl?`<div class="card" style="margin-bottom:14px"><h3>Stats collectives${all?' cumulées':''}</h3><div class="coll">${cboxes}</div>${cmaps?`<div class="heat" style="margin-top:14px">${cmaps}</div><div class="dir">Sens d’attaque de ${esc(S.team.name)} → · ● nous ○ adversaire</div>`:''}</div>`:''}
+ ${hasColl?`<div class="card" style="margin-bottom:14px"><h3>Stats collectives${all?' cumulées':''}</h3><div class="coll">${cboxes}</div>${cmaps?`<div class="maps" style="margin-top:14px">${cmaps}</div><p class="note">● nous · ○ adversaire. Réglez le nombre de zones (longueur) et de couloirs (largeur) au-dessus de chaque terrain.</p>`:''}</div>`:''}
  ${!all&&(X.oppOff||X.oppDef||X.oppNote)?`<div class="card" style="margin-bottom:14px"><h3>Dispositif adverse</h3><div class="grid2">${X.oppOff?`<div><b>Phase offensive : ${esc(X.oppOff)}</b><div class="mini">${miniForm(X.oppOff,'#1d4ed8')}</div></div>`:''}${X.oppDef?`<div><b>Phase défensive : ${esc(X.oppDef)}</b><div class="mini">${miniForm(X.oppDef,'#1d4ed8')}</div></div>`:''}</div>${X.oppNote?`<p style="white-space:pre-wrap">${esc(X.oppNote)}</p>`:''}</div>`:''}
  ${!all?`<div style="margin-bottom:14px">${factsHTML(m,false)}</div>`:''}
- ${zk.length?`<div class="card" style="margin-bottom:14px"><h3>Zones du terrain</h3><div class="heat">${zk.map(k=>heatHTML(zt[k],lab(k),ALL().find(s=>s.k===k).s)).join('')}</div><p class="note">Nombre d’actions par zone. Activez « Zone » sur une statistique (onglet Match, « Statistiques à noter ») pour la suivre ici.</p></div>`:''}
+ ${zk.length?`<div class="card" style="margin-bottom:14px"><h3>Zones du terrain</h3><div class="maps">${zk.map(k=>gridMap(k,lab(k),ev(k).filter(e=>e.z),{tone:ALL().find(s=>s.k===k).s==='r'?'r':'g'})).join('')}</div><p class="note">Nombre d’actions par zone. Activez « Zone » sur une statistique (onglet Match, « Statistiques à noter ») pour la suivre ici.</p></div>`:''}
  ${all?`<div class="card" style="margin-bottom:14px"><h3>Résultats match par match</h3>${S.matches.map(x=>{const [a,b]=score(x);return `<div class="match"><span class="sc">${a} – ${b}</span>${resTag(a,b)}<div style="flex:1"><b>${esc(x.opp)}</b><br><span class="mute">${frDate(x.date)} · ${x.home?'domicile':'extérieur'}</span></div><button class="btn sm" data-bil="${x.id}">Bilan</button></div>`}).join('')}</div>`:''}
  <div class="card"><h3>Bilan individuel${all?' cumulé':''}</h3><p class="note" style="margin:-4px 0 8px">Touchez un nom pour ouvrir la fiche du joueur.</p><div class="scroll"><table class="ind"><thead><tr><th>Joueur</th>${all?'<th class="n">Matchs</th>':''}<th class="n">Min.</th><th class="n">Passes réussies</th><th class="n">Passes manquées</th><th class="n">Total passes</th><th class="n">Réussite passes</th>${st.map(s=>`<th class="n">${esc(s.l)}</th>`).join('')}</tr></thead><tbody>${rowsH||`<tr><td colspan="9" class="mute">Aucune statistique pour cette période.</td></tr>`}</tbody></table></div></div>`};
 
@@ -728,7 +815,7 @@ V.joueur=()=>{const id=decodeURIComponent(location.hash.split('/')[1]||'');const
  <div class="kpis">${kp.map(([l,val])=>`<div class="kpi"><b>${val}</b><span>${l}</span></div>`).join('')}</div>
  <div class="grid2" style="margin-bottom:14px">
   <div class="card"><h3>Toutes ses statistiques</h3>${statsRows?`<table><thead><tr><th>Statistique</th><th class="n">Total</th><th class="n">Par match</th></tr></thead><tbody>${statsRows}</tbody></table>`:'<p class="mute">Aucune action notée pour l’instant.</p>'}</div>
-  <div class="card"><h3>Zones du terrain</h3>${zk.length?`<div class="heat">${zk.map(k=>heatHTML(zp[k],lab(k),ALL().find(s=>s.k===k).s)).join('')}</div>`:'<p class="mute">Aucune statistique notée avec une zone.</p>'}</div>
+  <div class="card"><h3>Zones du terrain</h3>${zk.length?`<div class="maps one">${zk.map(k=>gridMap(k,lab(k),ms.flatMap(m=>m.events.filter(e=>e.p===id&&e.k===k&&e.z)),{tone:ALL().find(s=>s.k===k).s==='r'?'r':'g'})).join('')}</div>`:'<p class="mute">Aucune statistique notée avec une zone.</p>'}</div>
  </div>
  <div class="card"><h3>Match par match</h3>${rowsM?`<div class="scroll"><table><thead><tr><th>Date</th><th>Adversaire</th><th>Score</th><th class="n">Min.</th><th class="n">Buts</th><th class="n">Passes D.</th><th class="n">Réussite passes</th><th class="n">Récup.</th><th class="n">Pertes</th><th></th></tr></thead><tbody>${rowsM}</tbody></table></div>`:'<p class="mute">Pas encore de match joué.</p>'}</div>`};
 
@@ -830,18 +917,19 @@ function exportCSV(ms){if(!ms.length)return;const {head,rows,coll}=bilanRows(ms)
  saveFile(bilanName(ms)+'.csv','﻿'+txt,'text/csv')}
 
 /* ---------- interactions ---------- */
-const closeModals=()=>{ui.zoneFor=ui.pick=ui.goal=ui.card=null};
+const closeModals=()=>{ui.zoneFor=ui.pick=ui.goal=ui.card=ui.cm=null};
 /* Un évènement déjà envoyé puis complété (zone, position) doit être renvoyé */
 const resync=(m,ev)=>{const s=SY.ev[m.id];if(s)SY.ev[m.id]=s.filter(x=>x!==ev.i)};
-function afterPick(m,ev){ui.pick=null;
+function afterPick(m,ev){ui.pick=null;ui.zoneFor=null;
  if(ev.k==='cTir'&&ev.d==='but'){ui.goal={side:'us',min:minOf(ev.t)}}
  else if(ev.k==='cTirA'&&ev.d==='but'){m.events.push({i:uid(),t:ev.t,h:ev.h,p:null,k:'butAdv'});save([m.id]);toast('But adverse ajouté au score')}
  render()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.zoneFor||ui.pick||ui.goal||ui.card)){closeModals();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.zoneFor||ui.pick||ui.goal||ui.card||ui.cm)){closeModals();render()}});
 document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
- if(pk&&!e.target.closest('button')){const m=M();const ev=m&&m.events.find(x=>x.i===pk.dataset.pick);if(ev){const R=pk.getBoundingClientRect();
-   const x=Math.max(0,Math.min(99,Math.round((e.clientX-R.left)/R.width*100))),y=Math.max(0,Math.min(99,Math.round((e.clientY-R.top)/R.height*100)));
-   ev.z=1000+x*100+y;resync(m,ev);save([m.id]);afterPick(m,ev)}return}
+ if(pk&&pk.dataset.cmpick&&ui.cm){cmSave(M(),posZ(pk,e));return}
+ if(pk&&!e.target.closest('button')){const m=M();const ev=m&&m.events.find(x=>x.i===pk.dataset.pick);if(ev){
+   ev.z=posZ(pk,e);resync(m,ev);save([m.id]);afterPick(m,ev)}return}
+ if(e.target.closest('.pitch.off')){toast('Choisissez d’abord l’issue');return}
  if(e.target.classList.contains('modal')){closeModals();render();return}
  const t=e.target.closest('button,[data-slot]');if(!t)return;const d=t.dataset;const m=M();const r=route();
  if(d.slot!=null){const i=+d.slot;
@@ -854,6 +942,10 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
   ui.sub=false;ui.subSlot=null;ui.sel=d.in;save([m.id]);toast('Remplacement effectué');render();return}
  if(d.del){m.events=m.events.filter(x=>x.i!==d.del&&x.d!==d.del);save([m.id]);render();return}
  if(d.zone!=null){const ev=m.events.find(x=>x.i===ui.zoneFor);if(ev&&+d.zone){ev.z=+d.zone;resync(m,ev);save([m.id]);toast('Zone notée')}ui.zoneFor=null;render();return}
+ if(d.cm){ui.cm={t:d.cm,side:0,out:null,rs:[]};render();return}
+ if(d.cmv&&ui.cm){const [f,v]=d.cmv.split(':');if(f==='rs'){const a=ui.cm.rs;a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)}else ui.cm[f]=f==='side'?+v:v;render();return}
+ if(d.mf){const [t2,v]=d.mf.split(':');ui.mf=Object.assign({},ui.mf,{[t2]:v});render();return}
+ if(d.act==='cmsave'&&ui.cm){cmSave(m,null);return}
  if(d.cnew){if(COLL[d.cnew].groups)ui.pick={k:d.cnew};else{const ev=addEvent(d.cnew,null);ui.pick={k:d.cnew,ev:ev.i}}render();return}
  if(d.pout){if(!ui.pick)return;const ev=addEvent(ui.pick.k,null,{d:d.pout});ui.pick.ev=ev.i;render();return}
  if(d.rs){addEvent('rs'+d.rs,null);render();const b=document.querySelector(`[data-rs="${d.rs}"]`);b&&b.classList.add('hit');return}
@@ -909,6 +1001,7 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='bm'){ui.bm=t.value;render()}
  else if(t.dataset.st){S.stats[t.dataset.st]=t.checked;save();render()}
+ else if(t.dataset.grid){const id=t.dataset.grid;GR[id]=Object.assign(grid(id),{[t.dataset.dim]:+t.value});ls.set('carnet-grid',GR);render()}
  else if(t.dataset.zst){const z=new Set(zoneKeys());t.checked?z.add(t.dataset.zst):z.delete(t.dataset.zst);S.stats._z=[...z];save();render()}
  else if(t.id==='pj'){location.hash='joueur/'+t.value}
  else if(t.id==='oppOff'||t.id==='oppDef'||t.id==='oppNote'){const m=M();m.extra=Object.assign({},m.extra,{[t.id]:t.value});save([m.id]);if(t.id!=='oppNote')render();else toast('Remarques enregistrées')}
