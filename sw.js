@@ -1,7 +1,7 @@
 // Carnet de match : fonctionnement hors ligne une fois l'application installée.
 // Fichiers de l'application : réseau d'abord (pour recevoir les mises à jour), copie en cache sinon.
 // Bibliothèques et polices externes : cache d'abord. Les données Supabase ne passent jamais par ce cache.
-const CACHE = 'carnet-v7';
+const CACHE = 'carnet-v8';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 
