@@ -73,6 +73,13 @@ nav .s{display:none}
 .inst{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r2);padding:8px 12px;font-weight:600;font-size:13.5px}
 .inst:hover{background:var(--hover)}
 .inst[hidden]{display:none}
+.me{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:var(--r2);text-decoration:none;color:var(--ink);min-width:0}
+.me[hidden]{display:none}
+.me:hover{background:var(--hover)}.me.on{background:var(--accentSoft)}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.av.lg{width:56px;height:56px;font-size:19px}
+.mt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.mt b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt small{font-size:11.5px;color:var(--ink3)}
 .sync{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink3);padding:0 4px}
 .sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos);flex:none}
 main{margin-left:var(--side);padding:28px clamp(16px,3vw,40px) 48px;max-width:calc(1360px + var(--side))}
@@ -82,6 +89,7 @@ main{margin-left:var(--side);padding:28px clamp(16px,3vw,40px) 48px;max-width:ca
  .brand svg{width:32px;height:32px}
  .topr{margin:0;padding:0;border:0;flex-direction:row;align-items:center}
  .inst{padding:6px 10px;font-size:13px}
+ .me{padding:2px;border-radius:50%;order:2}.me .mt{display:none}.me.on .av{box-shadow:0 0 0 3px var(--accentSoft),0 0 0 5px var(--accent)}.me.on{background:none}
  main{margin-left:0;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
  nav a{flex-direction:column;justify-content:center;gap:3px;font-size:11px;font-weight:600;padding:6px 0;min-height:54px;text-align:center;color:var(--ink3)}
@@ -370,6 +378,13 @@ a.pl:hover{color:var(--accentInk);text-decoration:underline}
 .fr .fi.dotk.k-ind::after{background:var(--accent)}.fr .fi.dotk.k-coll::after{background:#2559c9}
 .edf{display:grid;gap:12px;margin-top:12px}
 .frise .segs{display:flex;flex-wrap:wrap}
+/* profil */
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;margin:0;font-size:14px}
+.kv dt{color:var(--ink3)}.kv dd{margin:0;font-weight:550;overflow-wrap:anywhere;text-align:right}
+.danger{border:1px solid var(--neg);background:var(--negSoft);border-radius:10px;padding:12px 14px;margin:4px 0 10px}
+.danger p{margin:0 0 10px;font-size:14px}.danger input{background:var(--surface)}
+.btn.dan.pri{background:var(--neg);border-color:var(--neg);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:860px){.prof{grid-template-columns:1fr}}
 .roster tr.newp td{background:var(--accentSoft);border-bottom:2px solid var(--line2)}
 .roster tr.newp td:first-child{border-radius:8px 0 0 8px}.roster tr.newp td:last-child{border-radius:0 8px 8px 0}
 @media(max-width:600px){.roster tr.newp{background:var(--accentSoft);border-radius:10px;padding:10px;margin-bottom:6px}.roster tr.newp td{background:none;border:0}.roster tr.newp td[colspan]{grid-column:1/-1}}
@@ -424,7 +439,8 @@ body:has(nav[hidden]) main{margin:0 auto;max-width:1100px}
     <a href="#matchs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Matchs</span></a>
     <a href="#reglages"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Réglages</span></a>
   </nav>
-  <div class="topr"><button class="inst" id="inst" data-act="install" hidden>⤓ Installer l’app</button><span class="sync"><span id="sync">Enregistré sur cet appareil</span></span></div>
+  <div class="topr"><button class="inst" id="inst" data-act="install" hidden>⤓ Installer l’app</button>
+   <a href="#profil" class="me" id="meBtn" hidden aria-label="Mon profil"><span class="av" id="meAv">?</span><span class="mt"><b id="meMail"></b><small>Mon profil</small></span></a><span class="sync"><span id="sync">Enregistré sur cet appareil</span></span></div>
 </header>
 <main id="view"><p>Chargement…</p></main>
 <div class="toast" id="toast"></div>
@@ -610,7 +626,8 @@ async function loadMembers(){const box=$('#members');if(!box||!sb||!me)return;
 async function memberAction(uidM,approve){const q=sb.from('team_members');
  const r=approve?await q.update({status:'approved'}).eq('team_id',S.teamId).eq('user_id',uidM):await q.delete().eq('team_id',S.teamId).eq('user_id',uidM);
  if(r.error){toast('Erreur : '+r.error.message);return}toast(approve?'Membre accepté':'Demande refusée ou membre retiré');ui.confirm=null;loadMembers()}
-function updNav(){const b=$('#reqb');if(b){b.hidden=!REQ;b.textContent=REQ}const s=$('#teamSw');if(s)s.hidden=!(cloud&&me&&!ui.noTeam);updInstall()}
+function updNav(){const b=$('#reqb');if(b){b.hidden=!REQ;b.textContent=REQ}const s=$('#teamSw');if(s)s.hidden=!(cloud&&me&&!ui.noTeam);
+ const mb=$('#meBtn');if(mb){mb.hidden=!(cloud&&me);if(me){$('#meAv').textContent=initials(String(me.email||'?').split('@')[0].replace(/[._-]+/g,' '));$('#meMail').textContent=me.email||''}mb.classList.toggle('on',route()==='profil')}updInstall()}
 async function startCloud(){if(!window.supabase){setSync('Hors ligne : enregistré sur cet appareil');render();return}
  sb=window.supabase.createClient(CFG.url,CFG.anonKey);
  const {data}=await sb.auth.getSession();if(data.session)me=data.session.user;
@@ -1048,7 +1065,48 @@ V.reglages=()=>{const n=enabled().length;const col=t=>ALL().filter(s=>s.s===t).m
  ${!cloud||S.role==='owner'?`<button class="btn dan" data-act="reset">${ui.confirm==='reset'?'Confirmer : tout effacer ?':'Repartir de zéro'}</button>`:''}</div>
  <button class="btn" data-act="demo">Charger des données d’exemple</button></div>
  <p class="note">${cloud?'Les données sont enregistrées dans votre compte en ligne et gardées sur cet appareil : sans réseau au bord du terrain, tout est envoyé dès le retour de la connexion.':'Les données sont enregistrées sur cet appareil uniquement.'}</p></div>
- ${cloud&&me?`<div class="card" style="margin-top:14px"><h3>Compte</h3><div class="row"><span>Connecté : <b>${esc(me.email)}</b></span><button class="btn" data-act="logout">Se déconnecter</button></div></div>`:''}`};
+ ${cloud&&me?`<div class="card" style="margin-top:14px"><h3>Compte</h3><div class="row"><span>Connecté : <b>${esc(me.email)}</b></span><a class="btn" href="#profil">Mon profil</a></div></div>`:''}`};
+
+/* ---------- profil : compte, équipes (ouvrir, quitter, supprimer), cet appareil, déconnexion ---------- */
+const frDT=(s,h)=>{if(!s)return '—';const d=new Date(s);if(isNaN(d))return '—';return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+(h?' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')};
+V.profil=()=>{if(!cloud||!me)return `${PH('Profil','Mode sans compte')}<div class="card"><p>Les données sont enregistrées sur cet appareil uniquement : aucun compte n’est utilisé.</p></div>`;
+ const prov=(me.app_metadata&&me.app_metadata.provider)==='email'||!me.app_metadata?'E-mail et mot de passe, ou lien par e-mail':esc(me.app_metadata.provider);
+ const pend=dirty.size;
+ return `${PH('Profil','Votre compte, vos équipes et cet appareil')}
+ <div class="grid2 prof" style="margin-bottom:16px">
+  <div class="card"><div class="who" style="border:0;padding:0;margin-bottom:14px"><span class="av lg">${esc(initials(String(me.email||'?').split('@')[0].replace(/[._-]+/g,' ')))}</span><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(me.email||'')}</h3><span class="mute">${ui.noTeam?'Aucune équipe ouverte':'Équipe ouverte : '+esc(S.team.name)+(S.role==='owner'?' (créateur)':'')}</span></div></div>
+   <dl class="kv"><dt>Adresse e-mail</dt><dd>${esc(me.email||'—')}</dd><dt>Compte créé le</dt><dd>${frDT(me.created_at)}</dd><dt>Dernière connexion</dt><dd>${frDT(me.last_sign_in_at,1)}</dd><dt>Connexion</dt><dd>${prov}</dd></dl>
+   <div class="row" style="margin-top:16px"><button class="btn pri" data-act="logout">Se déconnecter / changer de compte</button></div>
+   <p class="note">${pend?`<b style="color:var(--neg)">${pend} modification${pend>1?'s':''} pas encore envoyée${pend>1?'s':''}</b> : la déconnexion attendra le retour du réseau pour ne rien perdre.`:'Toutes vos données sont enregistrées en ligne : vous les retrouverez en vous reconnectant, sur n’importe quel appareil.'}</p></div>
+  <div class="card"><h3>Cet appareil</h3><dl class="kv"><dt>Synchronisation</dt><dd>${esc($('#sync')?.textContent||'—')}</dd><dt>En attente d’envoi</dt><dd>${pend}</dd><dt>Application installée</dt><dd>${standalone()?'Oui':'Non'}${!standalone()&&deferredInstall?' · <button class="btn sm" data-act="install">Installer</button>':''}</dd><dt>Matchs sur l’appareil</dt><dd>${ui.noTeam?0:S.matches.length}</dd></dl></div>
+ </div>
+ <div class="card" id="myteams"><h3>Mes équipes</h3><p class="mute">Chargement…</p></div>`};
+async function loadProfile(){const box=$('#myteams');if(!box||!sb||!me)return;
+ try{await loadMine()}catch(e){box.innerHTML='<h3>Mes équipes</h3><p class="mute">Liste indisponible hors connexion.</p>';return}
+ const own=MY.filter(x=>x.role==='owner').length;
+ const row=x=>{const cur=x.team_id===S.teamId&&!ui.noTeam,ok=x.status==='approved',ow=x.role==='owner',id=esc(x.team_id),nm=esc(x.team_name||'Équipe');
+  const st=!ok?'<span class="tag" style="background:var(--surface2);color:var(--ink2)">En attente</span>':ow?'<span class="tag pos">Créateur</span>':'<span class="tag" style="background:var(--surface2);color:var(--ink2)">Membre</span>';
+  const acts=!ok?`<button class="btn sm" data-cancel="${id}">Annuler la demande</button>`:
+   `${cur?'<span class="chip on" style="min-height:0;padding:3px 10px">Ouverte</span>':`<button class="btn sm" data-team="${id}">Ouvrir</button>`}
+    ${ow?`<button class="btn sm dan" data-deltm="${id}">Supprimer</button>`:`<button class="btn sm dan" data-quit="${id}">${ui.confirm==='q'+x.team_id?'Confirmer : quitter ?':'Quitter'}</button>`}`;
+  const conf=ow&&ui.confirm==='dt'+x.team_id?`<div class="danger"><p><b>Supprimer définitivement « ${nm} » ?</b> L’effectif, tous les matchs et toutes les statistiques seront effacés pour tous les membres. Cette action est irréversible.</p>
+   <label>Pour confirmer, tapez le nom de l’équipe<input id="dtname" data-for="${id}" autocomplete="off" placeholder="${nm}"></label>
+   <div class="row" style="margin-top:10px"><button class="btn" data-act="dtcancel">Annuler</button><button class="btn dan pri" id="dtgo" data-deltgo="${id}" disabled>Supprimer définitivement</button></div></div>`:'';
+  return `<div class="match"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${nm}</b> ${st}<br><span class="mute">${ok?'depuis le':'demande du'} ${frDT(x.created_at)}</span></div><div class="row">${acts}</div></div>${conf}`};
+ box.innerHTML=`<div class="gmh"><h3 style="margin:0">Mes équipes <span class="mute" style="font-weight:500">${MY.length} · dont ${own} créée${own>1?'s':''} par vous</span></h3><a class="btn sm" href="#equipes">Créer ou rejoindre une équipe</a></div>
+  ${MY.map(row).join('')||'<p class="mute">Vous ne faites partie d’aucune équipe.</p>'}
+  <p class="note">Seul le créateur d’une équipe peut la supprimer. Un membre peut la quitter : l’équipe et ses données restent pour les autres.</p>`}
+async function deleteTeam(tid){const x=MY.find(y=>y.team_id===tid);const cur=tid===S.teamId&&!ui.noTeam;
+ if(cur&&!(await needSync()))return;
+ const r=await sb.from('teams').delete().eq('id',tid).select('id');
+ if(r.error){toast('Erreur : '+r.error.message);return}
+ if(Array.isArray(r.data)&&!r.data.length){toast('Suppression refusée : seul le créateur peut supprimer l’équipe');return}
+ ui.confirm=null;toast('Équipe supprimée : '+(x?.team_name||''));
+ if(cur){ls.rm(LST);S.teamId=null;S.role=null;S.cur=null;dirty.clear();ls.set(LSQ,[]);await pull()}else await loadMine();
+ location.hash='profil';render()}
+async function quitTeam(tid){const cur=tid===S.teamId&&!ui.noTeam;if(cur&&!(await needSync()))return;
+ const r=await sb.from('team_members').delete().eq('team_id',tid).eq('user_id',me.id);if(r.error){toast('Erreur : '+r.error.message);return}
+ ui.confirm=null;toast('Vous avez quitté l’équipe');if(cur){ls.rm(LST);S.teamId=null;S.role=null;await pull()}else await loadMine();render()}
 
 /* ---------- rendu & routage ---------- */
 const route=()=>{const h=location.hash.slice(1).split('/')[0];return V[h]?h:'match'};
@@ -1060,10 +1118,11 @@ const loginHTML=()=>`<div class="auth"><div class="card"><h2>Connexion</h2><p cl
  <p id="lmsg" class="mute" role="status"></p></form></div></div>`;
 const lmsg=t=>{const e=$('#lmsg');if(e)e.textContent=t};
 const redirect=()=>location.origin+location.pathname;
-function render(){if(cloud&&!me&&!(S.owner&&!window.supabase)){$('#view').innerHTML=loginHTML();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';setSync('Non connecté');return}$('#nav').hidden=false;
- if(cloud&&me&&ui.noTeam){$('#view').innerHTML=V.equipes();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';return}
+function render(){if(cloud&&!me&&!(S.owner&&!window.supabase)){$('#view').innerHTML=loginHTML();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';setSync('Non connecté');updNav();return}$('#nav').hidden=false;
+ if(cloud&&me&&ui.noTeam&&route()!=='profil'){$('#view').innerHTML=V.equipes();$('#nav').hidden=true;$('#teamName').textContent='Statistiques en direct';updNav();return}
+ if(cloud&&me&&ui.noTeam){$('#view').innerHTML=V.profil();$('#nav').hidden=true;updNav();loadProfile();return}
  const r=route();$('#view').innerHTML=V[r]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+({collectif:'match',joueur:'equipe',equipes:'reglages'}[r]||r)));$('#teamName').textContent=S.team.name+(isSample&&S.savedAt===0?' · données d’exemple':'');
- updNav();if(r==='equipe')loadMembers()}
+ updNav();if(r==='equipe')loadMembers();if(r==='profil')loadProfile()}
 addEventListener('hashchange',()=>{ui.confirm=null;ui.slot=null;ui.sub=false;closeModals();render();scrollTo(0,0)});
 setInterval(()=>{const m=M();const c=$('#clock');if(c&&m){c.textContent=fmtT(mtime(m));const b=$('#sbbar'),el=elapsed(m),H=S.half*60;if(b){b.firstChild.style.width=Math.min(100,el/H*100).toFixed(1)+'%';b.classList.toggle('over',el>H)}}},500);
 
@@ -1164,6 +1223,11 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
  if(d.bil){ui.bm=d.bil;location.hash='bilan';return}
  if(d.delm){if(ui.confirm!==d.delm){ui.confirm=d.delm;render();return}S.matches=S.matches.filter(x=>x.id!==d.delm);if(S.cur===d.delm)S.cur=S.matches[0]?.id||null;ui.confirm=null;save(['config','del:'+d.delm]);render();return}
  if(d.team){openTeam(d.team).catch(err=>toast('Erreur : '+(err.message||err)));return}
+ if(d.deltm){ui.confirm='dt'+d.deltm;loadProfile().then(()=>$('#dtname')?.focus());return}
+ if(d.deltgo){const x=MY.find(y=>y.team_id===d.deltgo);const v=($('#dtname')?.value||'').trim().toLowerCase();if(!x||v!==String(x.team_name||'').trim().toLowerCase()){toast('Le nom ne correspond pas');return}
+  t.disabled=true;t.textContent='Suppression…';deleteTeam(d.deltgo).catch(err=>{toast('Erreur : '+(err.message||err));loadProfile()});return}
+ if(d.act==='dtcancel'){ui.confirm=null;loadProfile();return}
+ if(d.quit){if(ui.confirm!=='q'+d.quit){ui.confirm='q'+d.quit;loadProfile();return}quitTeam(d.quit).catch(err=>toast('Erreur : '+(err.message||err)));return}
  if(d.join){joinTeam(d.join);return}
  if(d.cancel){sb.from('team_members').delete().eq('team_id',d.cancel).eq('user_id',me.id).then(async r=>{if(r.error){toast('Erreur : '+r.error.message);return}await loadMine();toast('Demande annulée');render()});return}
  if(d.approve){memberAction(d.approve,true);return}
@@ -1201,9 +1265,10 @@ document.addEventListener('click',e=>{const pk=e.target.closest('.pick');
    else{if(pw.length<6){lmsg('Choisissez un mot de passe d’au moins 6 caractères.');return}const d=chk(await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect()}}));lmsg(d.session?'Compte créé : bienvenue !':'Compte créé : connectez-vous avec votre e-mail et votre mot de passe.')}}
    catch(e){lmsg('Erreur : '+(e.message||e))}})();return}
  else if(act==='logout'){(async()=>{if(dirty.size)await flush();if(dirty.size){toast('Des données ne sont pas encore envoyées : reconnectez-vous à Internet avant de vous déconnecter');return}
-  await sb.auth.signOut();[LS,LSQ,LSY,LST].forEach(ls.rm);S=blank();SY={pl:[],m:[],ev:{}};MY=[];FOUND=null;MEM=null;ui.noTeam=false;me=null;render()})();return}
+  await sb.auth.signOut();[LS,LSQ,LSY,LST].forEach(ls.rm);S=blank();SY={pl:[],m:[],ev:{}};MY=[];FOUND=null;MEM=null;ui.noTeam=false;ui.confirm=null;me=null;history.replaceState(null,'',location.pathname+location.search);render();toast('Déconnecté : connectez-vous avec un autre compte si besoin')})();return}
  render()});
 
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='dtname'){const x=MY.find(y=>y.team_id===t.dataset.for);const b=$('#dtgo');if(b)b.disabled=!x||t.value.trim().toLowerCase()!==String(x.team_name||'').trim().toLowerCase()}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='bm'){ui.bm=t.value;render()}
  else if(t.dataset.st){S.stats[t.dataset.st]=t.checked;save();render()}
